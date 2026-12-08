@@ -522,8 +522,9 @@ label.lbl { display: block; font-size: 13px; font-weight: 500; color: var(--mute
   -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 22px, #000 calc(100% - 22px), transparent 100%); mask-image: linear-gradient(90deg, transparent 0, #000 22px, #000 calc(100% - 22px), transparent 100%); }
 [data-theme="light"] .ticker { --tk-bg: #1B1D1F; }
 .ticker.on { opacity: 1; }
-.tk-track { display: flex; width: max-content; height: 100%; animation: tk var(--tk-dur, 60s) linear infinite; }
-.ticker:active .tk-track, .ticker:hover .tk-track { animation-play-state: paused; }
+.tk-track { display: flex; width: max-content; height: 100%; will-change: transform; }
+.ticker { touch-action: pan-y; cursor: grab; user-select: none; -webkit-user-select: none; }
+.tk-i { -webkit-user-drag: none; }
 @keyframes tk { to { transform: translateX(-50%); } }
 .tk-run { display: flex; align-items: center; height: 100%; }
 .tk-i { display: flex; align-items: center; gap: 8px; height: 100%; padding: 0 16px; color: #fff; text-decoration: none; white-space: nowrap; position: relative; font-variant-numeric: tabular-nums; }
@@ -537,7 +538,6 @@ label.lbl { display: block; font-size: 13px; font-weight: 500; color: var(--mute
 .tk-tag { font-size: 9.5px; font-weight: 600; letter-spacing: .08em; color: rgba(255,255,255,.45); border: 1px solid rgba(255,255,255,.18); border-radius: 4px; padding: 2px 5px; }
 .tk-i.mine .tk-tag { color: #fff; border-color: rgba(215,25,33,.7); background: rgba(215,25,33,.22); }
 .tk-star { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 8px var(--accent); flex-shrink: 0; }
-@media (prefers-reduced-motion: reduce) { .tk-track { animation-duration: calc(var(--tk-dur, 60s) * 2.5); } }
 
 </style>
 </head>
@@ -1137,8 +1137,39 @@ async function fillTicker(el, force) {
     if (!list.length) { el.remove(); return; }
     const tr = $(".tk-track", el), html = tickerHTML(list);
     tr.innerHTML = `<div class="tk-run">${html}</div><div class="tk-run" aria-hidden="true">${html}</div>`;
-    requestAnimationFrame(() => { const w = $(".tk-run", tr).scrollWidth; tr.style.setProperty("--tk-dur", Math.max(25, w / 42) + "s"); el.classList.add("on"); });
+    el.classList.add("on");
+    tickerMotion(el, tr);
   } catch (e) { el.remove(); }
+}
+
+// auto-scrolls on its own; drag to scrub left or right, flick to throw, it never stops
+function tickerMotion(el, tr) {
+  if (el._tk) cancelAnimationFrame(el._tk.raf);
+  const st = el._tk = { x: 0, v: 0, drag: false, lastX: 0, lastT: 0, raf: 0, moved: 0 };
+  const SPEED = 42 / 1000; // px per ms, leftwards
+  const half = () => $(".tk-run", tr).scrollWidth || 1;
+  let prev = performance.now();
+  const loop = now => {
+    const dt = Math.min(50, now - prev); prev = now;
+    if (!document.body.contains(el)) return;
+    if (!st.drag) { st.x -= SPEED * dt; if (Math.abs(st.v) > 0.01) { st.x += st.v * dt; st.v *= Math.pow(0.94, dt / 16); } else st.v = 0; }
+    const w = half(); st.x = ((st.x % w) + w) % w - w;
+    tr.style.transform = `translate3d(${st.x}px,0,0)`;
+    st.raf = requestAnimationFrame(loop);
+  };
+  tr.style.animation = "none";
+  st.raf = requestAnimationFrame(loop);
+  if (el._tkBound) { el._tkState = st; return; }
+  el._tkBound = true; el._tkState = st;
+  const down = (cx) => { el._tkState.drag = true; el._tkState.v = 0; el._tkState.lastX = cx; el._tkState.lastT = performance.now(); el._tkState.moved = 0; };
+  const move = (cx) => { if (!el._tkState.drag) return; const now = performance.now(), dx = cx - el._tkState.lastX; el._tkState.x += dx; el._tkState.moved += Math.abs(dx); el._tkState.v = dx / Math.max(1, now - el._tkState.lastT); el._tkState.lastX = cx; el._tkState.lastT = now; };
+  const up = () => { if (!el._tkState.drag) return; el._tkState.drag = false; el._tkState.v = Math.max(-3, Math.min(3, el._tkState.v)); };
+  el.addEventListener("touchstart", e => down(e.touches[0].clientX), { passive: true });
+  el.addEventListener("touchmove", e => { move(e.touches[0].clientX); }, { passive: true });
+  el.addEventListener("touchend", up); el.addEventListener("touchcancel", up);
+  el.addEventListener("mousedown", e => { e.preventDefault(); down(e.clientX); const mm = ev => move(ev.clientX), mu = () => { up(); removeEventListener("mousemove", mm); removeEventListener("mouseup", mu); }; addEventListener("mousemove", mm); addEventListener("mouseup", mu); });
+  // a drag is not a tap
+  el.addEventListener("click", e => { if (el._tkState.moved > 8) { e.preventDefault(); e.stopPropagation(); } }, true);
 }
 
 // releases from your list, by day (movies by release date, shows by next-episode date)
@@ -1220,7 +1251,7 @@ async function vHome(app) {
   <div class="ticker" id="ticker" aria-label="Coming soon"><div class="tk-track"></div></div>
   <div class="screen">
     ${importBanner()}
-    ${ENG.bub === null && S.keys.tmdb ? `<a class="banner taste-banner" href="#/bubbles"><div><b>Tune your taste in 20 seconds</b><span>Pick the genres you love, so For You gets it right from day one.</span></div><span class="end">${I.chev}</span></a>` : ""}
+    ${ENG.bub === null && S.keys.tmdb ? `<div class="banner taste-banner"><h3>Tune your taste in 20 seconds</h3><p>Pick the genres you love, so For You gets it right from day one.</p><a class="btn white sm" href="#/bubbles">Pick genres</a></div>` : ""}
     <section class="shelf"><div class="section-title"><div>Pick a vibe<small>Tell Espresso how you feel tonight.</small></div></div>
       <div class="glow-row">${VIBES.map((v, i) => `<a class="glow ${i % 2 ? "gray" : ""}" href="#/shelf/${v.k}">${blob(v.shape, i % 2 ? "gray" : "red")}<span class="chev">${I.chev}</span><div><div class="gt">${esc(v.t)}</div></div><div class="gb">${esc(v.s)}</div></a>`).join("")}</div></section>
     ${HOME_SHELVES.map(s => shelfHTML(s.k, s.t, s.sub, s.noMore ? s.more || "" : `#/shelf/${s.k}`, s.ratio, true)).join("")}
@@ -1848,7 +1879,7 @@ async function vMore(app) {
   app.innerHTML = `<div class="page">${topbar("You")}<div class="screen" style="padding-top:4px">
   <div class="card" style="display:flex;align-items:center;gap:14px"><div class="avatar" style="width:56px;height:56px;font-size:20px">${esc((S.name || "?").slice(0, 1).toUpperCase())}</div><div><div style="font-size:20px">${esc(S.name)}</div><div class="label">On this phone · FreakO account coming soon</div></div></div>
   <div class="paperwrap"><div class="stats">${youStats(all, watched)}</div></div>
-  <a class="banner" href="#/taste"><div><b>Your taste</b><span>What the Ice Engine knows about you, and everything you've tuned.</span></div><span class="end">${I.chev}</span></a>
+  <div class="banner"><h3>Your taste</h3><p>What the Ice Engine knows about you, and everything you've tuned.</p><a class="btn white sm" href="#/taste">Open</a></div>
   <section class="shelf"><div class="section-title"><div>Your verdicts</div></div><div class="glow-row">${VERDICTS.map((v, i) => `<div class="glow ${i === 3 ? "" : "gray"}" style="flex-basis:132px;height:160px">${blob(["drop", "wave", "peak", "crown"][i], i === 3 ? "red" : "gray")}<div class="gt">${esc(v.n)}</div><div><div style="font-size:30px;font-weight:300;line-height:1">${vc[i]}</div><div class="gb">${esc(v.d)}</div></div></div>`).join("")}</div></section>
   <div class="card"><h2>Appearance</h2><div class="seg" id="theme">${[["system", "System"], ["dark", "Dark"], ["light", "Light"]].map(([k, n]) => `<button data-k="${k}" aria-pressed="${S.theme === k}">${n}</button>`).join("")}</div><p class="attrib">System follows your phone's dark or light setting.</p></div>
   <div class="card"><h2>Data keys</h2>
