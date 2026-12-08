@@ -488,7 +488,15 @@ label.lbl { display: block; font-size: 13px; font-weight: 500; color: var(--mute
 .tn-why .lbl { margin-bottom: 8px; }
 .toast.with-undo { display: flex; align-items: center; gap: 16px; }
 .toast.with-undo button { background: none; border: 0; color: var(--accent-2); font: inherit; font-weight: 600; padding: 0; }
-.taste-banner { margin-top: 4px; }
+.taste-banner { margin-top: 4px; display: flex; flex-direction: column; gap: 8px; padding: 24px 22px 26px; text-decoration: none; }
+.taste-banner .tb-t { font-size: 18px; font-weight: 700; letter-spacing: -0.01em; line-height: 1.25; }
+.taste-banner .tb-s { font-size: 15px; line-height: 1.45; color: var(--panel-muted, var(--muted)); max-width: 30ch; }
+.taste-banner .tb-cup { display: grid; place-items: center; padding: 26px 0 6px; color: var(--panel-ink); }
+.taste-banner .tb-cup svg { width: 150px; height: 150px; }
+.taste-banner .st { opacity: .9; animation: steam 2.8s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 100%; }
+.taste-banner .st2 { animation-delay: .5s; } .taste-banner .st3 { animation-delay: 1s; }
+@keyframes steam { 0% { opacity: 0; transform: translateY(6px) scaleY(.8); } 35% { opacity: .9; } 100% { opacity: 0; transform: translateY(-8px) scaleY(1.1); } }
+.taste-banner:active { transform: scale(.985); }
 /* bubbles */
 .bb-h { font-size: 30px; font-weight: 400; letter-spacing: -0.02em; margin: 4px 2px 6px; }
 .bb-sub { color: var(--muted); font-size: 14px; margin: 0 2px 18px; }
@@ -532,8 +540,9 @@ label.lbl { display: block; font-size: 13px; font-weight: 500; color: var(--mute
 .tk-i b { font-size: 12.5px; font-weight: 700; letter-spacing: .04em; }
 .tk-d { font-size: 12.5px; font-weight: 500; color: rgba(255,255,255,.88); letter-spacing: .02em; }
 .tk-c { font-size: 11.5px; font-weight: 600; color: #9A9C9E; letter-spacing: .02em; }
-.tk-c.warm { color: #E8474E; }
-.tk-c.hot { color: #FF5A61; animation: tkblink 1.6s ease-in-out infinite; }
+.tk-c.up { color: #16C784; }
+.tk-c.down { color: #FF4D57; }
+.tk-c.hot { animation: tkblink 1.6s ease-in-out infinite; }
 @keyframes tkblink { 50% { opacity: .45; } }
 .tk-tag { font-size: 9.5px; font-weight: 600; letter-spacing: .08em; color: rgba(255,255,255,.45); border: 1px solid rgba(255,255,255,.18); border-radius: 4px; padding: 2px 5px; }
 .tk-i.mine .tk-tag { color: #fff; border-color: rgba(215,25,33,.7); background: rgba(215,25,33,.22); }
@@ -792,6 +801,13 @@ const VERDICTS = [
   { n: "Espresso", d: "Go for it", c: "var(--ink)" },
   { n: "Double Shot", d: "Perfection", c: "var(--accent)" }
 ];
+const ESPRESSO_CUP = `<svg viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <path class="st st1" d="M46 18c-6 7 6 12 0 20"/><path class="st st2" d="M60 12c-6 8 6 13 0 22"/><path class="st st3" d="M74 18c-6 7 6 12 0 20"/>
+  <path d="M28 50h64l-6 34a14 14 0 0 1-14 11H48a14 14 0 0 1-14-11z"/>
+  <path d="M91 58h5a10 10 0 0 1 0 20h-7"/>
+  <path d="M18 104h84"/>
+  <path d="M38 62h44" opacity=".35"/>
+</svg>`;
 function cupIcon(level, color) {
   const fill = [3, 7, 11, 15][level], st = `style="stroke:${color}"`;
   const steam = level >= 2 ? `<path d="M13 4.5c-1 1.2 1 2.2 0 3.5M17 4.5c-1 1.2 1 2.2 0 3.5" ${st} stroke-width="1.6" stroke-linecap="round" fill="none"/>` : "";
@@ -1096,27 +1112,67 @@ async function nextWatch() {
   if (!want.length) return null;
   return want[Math.floor((Date.now() / 864e5) % Math.min(want.length, 25))];
 }
+// ---------- Ice Engine: theatrical run predictor ----------
+// TMDB never says when a film leaves theatres, so we predict it from hype:
+// how popular it is right now against everything else in theatres, how fast audiences are rating it,
+// and whether word of mouth is good. Low hype films usually leave in week 3; real hits stay for months.
+function pctile(arr, v) { if (!arr || !arr.length) return 0.5; let i = 0; while (i < arr.length && arr[i] <= v) i++; return i / arr.length; }
+const HYPE_LEVELS = [[0.3, 3, "Low"], [0.5, 4, "Moderate"], [0.68, 6, "Good"], [0.85, 8, "High"], [9, 12, "Blockbuster"]];
+function predictRun(x, stats) {
+  stats = stats || store.get("hype", null) || {};
+  const days = Math.max(0, Math.round((dkDate(todayISO()) - dkDate(x.date)) / 864e5));
+  const p = pctile(stats.pop, x.pop || 0), e = pctile(stats.vpd, (x.votes || 0) / Math.max(1, days));
+  const q = (x.votes || 0) >= 15 ? Math.max(-1, Math.min(1, ((x.vote || 6.3) - 6.3) / 1.7)) : 0;
+  const H = 0.55 * p + 0.3 * e + 0.15 * (q + 1) / 2;
+  const [, weeks, level] = HYPE_LEVELS.find(l => H < l[0]);
+  const week = Math.floor(days / 7) + 1;
+  let left = weeks * 7 - days, holding = false;
+  // still listed as now playing past its predicted run: it is outperforming, so it keeps going
+  // (TMDB keeps most recent films listed for weeks, so only a film that is still hot counts as holding)
+  if (left < 3 && p >= 0.5 && (stats.ids || []).includes(x.id)) { holding = true; left = 7; }
+  const leaves = addDays(todayISO(), Math.max(0, left));
+  return { H, weeks, level, days, week, left, holding, leaves };
+}
+function saveHype(list) {
+  const pop = list.map(x => x.pop || 0).sort((a, b) => a - b);
+  const vpd = list.map(x => (x.votes || 0) / Math.max(1, Math.round((dkDate(todayISO()) - dkDate(x.date || todayISO())) / 864e5))).sort((a, b) => a - b);
+  const st = { t: Date.now(), pop, vpd, ids: list.map(x => x.id) };
+  store.set("hype", st); return st;
+}
+
 // ---------- release ticker: a stock-market style strip of what's coming ----------
 async function tickerData(force) {
-  const c = store.get("ticker", null);
+  const c = store.get("ticker3", null);
   if (!force && c && Date.now() - c.t < 6 * 36e5) return c.list;
   const t = todayISO(), out = [], seen = new Set();
-  const push = (x, when, tag, mine) => { const k = keyOf(x); if (seen.has(k) || !when || when < t) return; seen.add(k); out.push({ k, href: routeOf(x), title: x.title, when, tag, mine }); };
+  const push = (x, when, tag, mine, now) => { const k = keyOf(x); if (seen.has(k) || !when || (!now && when < t)) return; seen.add(k); out.push({ k, href: routeOf(x), title: x.title, when, tag, mine, now }); };
   const nx = store.get("nextep", {});
   Object.values(S.lib).filter(x => x.status !== "watched" && x.type !== "collection").forEach(x => {
     if (x.type === "movie") push(x, x.date, "FILM", true);
     else { const n = (nx[x.id] || {}).n; if (n) push(x, n.d, `S${n.s} E${n.e}`, true); else if (x.date >= t) push(x, x.date, "SERIES", true); }
   });
   const lim = addDays(t, 75);
-  const [cin, tv] = await Promise.all([
+  const [cin, tv, play] = await Promise.all([
     tmdb("/movie/upcoming", { region: REGION, page: 1 }).catch(() => ({ results: [] })),
-    tmdb("/discover/tv", { "first_air_date.gte": t, "first_air_date.lte": lim, sort_by: "popularity.desc", watch_region: REGION }).catch(() => ({ results: [] }))
+    tmdb("/discover/tv", { "first_air_date.gte": t, "first_air_date.lte": lim, sort_by: "popularity.desc", watch_region: REGION }).catch(() => ({ results: [] })),
+    Promise.all([tmdb("/movie/now_playing", { region: REGION, page: 1 }), tmdb("/movie/now_playing", { region: REGION, page: 2 }).catch(() => ({ results: [] }))]).then(([a, b]) => ({ results: [...a.results, ...b.results] })).catch(() => ({ results: [] }))
   ]);
   items(cin, "movie").filter(x => x.date >= t).sort((a, b) => b.pop - a.pop).slice(0, 14).forEach(x => push(x, x.date, "THEATRES"));
   items(tv, "tv").slice(0, 10).forEach(x => push(x, x.date, "NEW SERIES"));
+  // in theatres now: released in the last ~7 weeks, the oldest (closest to leaving) first
+  const nowList = [];
+  const minD = addDays(t, -49);
+  const playing = items(play, "movie").filter(x => x.date && x.date <= t && x.date >= addDays(t, -120));
+  const hs = saveHype(playing);
+  playing.map(x => ({ x, r: predictRun(x, hs) })).filter(o => o.r.left > 0 || o.r.holding).sort((a, b) => b.x.pop - a.x.pop).slice(0, 12)
+    .forEach(({ x, r }) => { const k = keyOf(x); if (!seen.has(k)) { seen.add(k); nowList.push({ k, href: routeOf(x), title: x.title, when: x.date, tag: `${r.level.toUpperCase()} HYPE`, mine: !!inLib(x), now: true, run: r }); } });
+  // soonest to leave first
+  nowList.sort((a, b) => a.run.left - b.run.left);
   out.sort((a, b) => a.when.localeCompare(b.when) || (b.mine ? 1 : 0) - (a.mine ? 1 : 0));
-  const list = out.slice(0, 30);
-  store.set("ticker", { t: Date.now(), list });
+  // mix like a market board: two coming up, one leaving
+  const up = out.slice(0, 28), list = [];
+  while (up.length || nowList.length) { list.push(...up.splice(0, 2)); if (nowList.length) list.push(nowList.shift()); }
+  store.set("ticker3", { t: Date.now(), list });
   return list;
 }
 function tickerHTML(list) {
@@ -1124,9 +1180,16 @@ function tickerHTML(list) {
   const one = x => {
     const dt = dkDate(x.when), d = Math.round((dt - t0) / 864e5);
     const date = dt.toLocaleDateString("en-IN", { day: "2-digit", month: "short" }).toUpperCase();
-    const cd = d <= 0 ? "TODAY" : d === 1 ? "TOMORROW" : d < 60 ? `${d}D` : `${Math.round(d / 30)}MO`;
-    const hot = d <= 3 ? " hot" : d <= 14 ? " warm" : "";
-    return `<a class="tk-i${x.mine ? " mine" : ""}" href="${x.href}">${x.mine ? `<i class="tk-star" title="On your list"></i>` : ""}<b>${esc(x.title.toUpperCase())}</b><span class="tk-d">${date}</span><span class="tk-c${hot}">${d <= 0 ? "●" : "▲"} ${cd}</span><span class="tk-tag">${esc(x.tag)}</span></a>`;
+    let chg;
+    if (x.now) {
+      const r = x.run || { week: Math.floor(-d / 7) + 1, left: 99 };
+      chg = r.holding ? `<span class="tk-c down">▼ WEEK ${r.week} · STILL RUNNING</span>`
+        : `<span class="tk-c down${r.left <= 7 ? " hot" : ""}">▼ ${r.left <= 7 ? `~${r.left}D LEFT · LAST CHANCE` : `~${r.left}D LEFT`}</span>`;
+    } else {
+      const cd = d <= 0 ? "OUT TODAY" : d === 1 ? "TOMORROW" : d < 60 ? `${d}D` : `${Math.round(d / 30)}MO`;
+      chg = `<span class="tk-c up${d <= 1 ? " hot" : ""}">${d <= 0 ? "●" : "▲"} ${cd}</span>`;
+    }
+    return `<a class="tk-i${x.mine ? " mine" : ""}" href="${x.href}">${x.mine ? `<i class="tk-star" title="On your list"></i>` : ""}<b>${esc(x.title.toUpperCase())}</b><span class="tk-d">${x.now ? "SINCE " : ""}${date}</span>${chg}<span class="tk-tag">${esc(x.tag)}</span></a>`;
   };
   return list.map(one).join("");
 }
@@ -1251,7 +1314,7 @@ async function vHome(app) {
   <div class="ticker" id="ticker" aria-label="Coming soon"><div class="tk-track"></div></div>
   <div class="screen">
     ${importBanner()}
-    ${ENG.bub === null && S.keys.tmdb ? `<div class="banner taste-banner"><h3>Tune your taste in 20 seconds</h3><p>Pick the genres you love, so For You gets it right from day one.</p><a class="btn white sm" href="#/bubbles">Pick genres</a></div>` : ""}
+    ${ENG.bub === null && S.keys.tmdb ? `<a class="banner taste-banner" href="#/bubbles"><b class="tb-t">Tune your taste in 20 seconds</b><span class="tb-s">Pick the genres you love, so For You gets it right from day one.</span><span class="tb-cup">${ESPRESSO_CUP}</span></a>` : ""}
     <section class="shelf"><div class="section-title"><div>Pick a vibe<small>Tell Espresso how you feel tonight.</small></div></div>
       <div class="glow-row">${VIBES.map((v, i) => `<a class="glow ${i % 2 ? "gray" : ""}" href="#/shelf/${v.k}">${blob(v.shape, i % 2 ? "gray" : "red")}<span class="chev">${I.chev}</span><div><div class="gt">${esc(v.t)}</div></div><div class="gb">${esc(v.s)}</div></a>`).join("")}</div></section>
     ${HOME_SHELVES.map(s => shelfHTML(s.k, s.t, s.sub, s.noMore ? s.more || "" : `#/shelf/${s.k}`, s.ratio, true)).join("")}
@@ -1455,6 +1518,14 @@ function infoHTML(d, type) {
     rows.push(["Released", fmtDate(d.release_date)]);
     if (inDate && inDate !== d.release_date) rows.push(["Released in India", fmtDate(inDate)]);
     rows.push(["Runtime", fmtRuntime(d.runtime) || "—"]);
+    const rd = inDate || d.release_date, hs = store.get("hype", null);
+    if (rd && rd <= todayISO() && rd >= addDays(todayISO(), -120) && hs) {
+      const r = predictRun({ id: d.id, date: rd, pop: d.popularity, votes: d.vote_count, vote: d.vote_average }, hs);
+      if (r.left > 0 || r.holding) {
+        rows.push(["In theatres", r.holding ? `Week ${r.week} · still running, outlasting its ${r.weeks}-week forecast` : `Week ${r.week} · ${r.level.toLowerCase()} hype, ~${r.weeks}-week run`, "light"]);
+        rows.push(["Likely leaving", `${r.left <= 7 ? "This week" : "Around " + fmtDate(r.leaves)} · Ice Engine estimate`]);
+      }
+    }
     const f = formatsOf(d); if (f.length) rows.push(["Release formats", f.join(", "), "full"]);
   } else {
     rows.push(["First aired", fmtDate(d.first_air_date)]);
