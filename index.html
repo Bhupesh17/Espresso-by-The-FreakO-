@@ -685,11 +685,212 @@ label.lbl { display: block; font-size: 13px; font-weight: 500; color: var(--mute
 .pk-actions { display: flex; gap: 10px; }
 .pk-actions .btn { flex: 1; justify-content: center; }
 
+/* =========================================================
+   REVAMP · the Luma system in Espresso's palette
+   One bold thing: the glowing cup. Everything else stays quiet:
+   Urbanist at four sizes, squircles with a thin glass edge,
+   a faint dotted grid, and red only where something is alive.
+   ========================================================= */
+:root { --r-card: 28px; --r-tile: 30px; --edge: inset 0 0 0 1px rgba(255,255,255,.07); --sheen: linear-gradient(165deg, rgba(255,255,255,.055), rgba(255,255,255,0) 38%); --dotgrid: rgba(255,255,255,.05); }
+[data-theme="light"] { --edge: inset 0 0 0 1px rgba(27,29,31,.06); --sheen: linear-gradient(165deg, rgba(255,255,255,.7), rgba(255,255,255,0) 40%); --dotgrid: rgba(27,29,31,.07); }
+body { font-size: 16px; background-image: radial-gradient(circle, var(--dotgrid) 1px, transparent 1.4px); background-size: 22px 22px; background-attachment: fixed; }
+html, body { overflow-x: hidden; }
+
+/* type: 40 page · 22 section · 16 body · 14 small */
+.topbar h1, .panel h1 { font-size: 40px; letter-spacing: -0.03em; }
+.section-title { font-size: 22px; margin-top: 22px; }
+.section-title small { font-size: 14px; margin-top: 4px; }
+.card > h2 { font-size: 22px; }
+.card > h2 small, .wk-head { font-size: 14px; }
+
+/* surfaces: squircle + glass edge + sheen */
+.card { border: 0; border-radius: var(--r-card); box-shadow: var(--edge); background-image: var(--sheen); }
+.stat { border-radius: 24px; box-shadow: var(--edge); background-image: var(--sheen); }
+.paperwrap { border-radius: 34px; box-shadow: var(--edge); }
+.chip { border-radius: 999px; }
+.round { box-shadow: var(--edge); border-color: transparent; }
+.sheet { border-radius: 34px 34px 0 0; background-image: var(--sheen); }
+
+/* section headers: quiet title, round chevron instead of "See all" text */
+.section-title .link-btn { font-size: 0; width: 36px; height: 36px; border-radius: 50%; background: var(--surface-2); box-shadow: var(--edge); display: grid; place-items: center; }
+.section-title .link-btn::before { content: ""; width: 8px; height: 8px; border-right: 1.6px solid var(--ink); border-top: 1.6px solid var(--ink); transform: translateX(-1px) rotate(45deg); }
+
+/* frosted pill header on back pages */
+.topbar.float { padding-left: 12px; padding-right: 12px; }
+.topbar.float.solid { background: transparent; backdrop-filter: none; -webkit-backdrop-filter: none; }
+.topbar.float.solid::before { content: ""; position: absolute; left: 10px; right: 10px; top: calc(8px + env(safe-area-inset-top)); bottom: 6px; border-radius: 999px; background: var(--solid-top); backdrop-filter: blur(20px) saturate(1.3); -webkit-backdrop-filter: blur(20px) saturate(1.3); box-shadow: var(--edge); z-index: -1; }
+
+/* ---------- Home: the inverted dashboard panel ---------- */
+[data-theme="dark"] .panel.home-top {
+  --panel: #F5F5F8; --panel-ink: #1B1D1F; --panel-muted: #8A8C90; --panel-btn: #FFFFFF; --panel-btn-line: #E4E4E6;
+  --ink: #1B1D1F; --ink-2: #303030; --muted: #727478; --muted-2: #A5A7AA; --line: #DDDDDF; --line-soft: #E7E7E9;
+  --surface: #FFFFFF; --surface-2: #ECECEF; --surface-3: #E4E4E6; --card: #FFFFFF; --card-ink: #1B1D1F; --card-muted: #8A8C90;
+  --primary: #1B1D1F; --primary-ink: #FFFFFF; --edge: inset 0 0 0 1px rgba(27,29,31,.06);
+  --glow-filter: grayscale(1) blur(46px) brightness(1.35) contrast(.8);
+  --glow-veil: linear-gradient(180deg, rgba(255,255,255,0) 40%, rgba(255,255,255,.55) 76%, rgba(255,255,255,.85) 100%);
+  --glow-ink: #1B1D1F; --glow-muted: rgba(27,29,31,.7); --skel-a: #E4E4E6; --skel-b: #F2F2F3; --dotc: rgba(27,29,31,.18);
+  color: #1B1D1F;
+}
+[data-theme="light"] .panel.home-top {
+  --panel: #1B1D1F; --panel-ink: #FFFFFF; --panel-muted: #A3A5A8; --panel-btn: #2A2C2E; --panel-btn-line: #3A3B3D;
+  --ink: #FFFFFF; --ink-2: #D1D2D2; --muted: #919396; --muted-2: #66686C; --line: #3C3D40; --line-soft: #2E3032;
+  --surface: #252729; --surface-2: #303030; --surface-3: #3A3B3D; --card: #252729; --card-ink: #FFFFFF; --card-muted: #8E9094;
+  --primary: #FFFFFF; --primary-ink: #1B1D1F; --edge: inset 0 0 0 1px rgba(255,255,255,.07);
+  --glow-filter: grayscale(1) blur(46px) brightness(.62) contrast(1.15);
+  --glow-veil: linear-gradient(180deg, rgba(27,29,31,0) 40%, rgba(27,29,31,.62) 76%, rgba(27,29,31,.9) 100%);
+  --glow-ink: #FFFFFF; --glow-muted: rgba(255,255,255,.75); --skel-a: #252729; --skel-b: #303133; --dotc: rgba(255,255,255,.2);
+  color: #fff;
+}
+.panel.home-top { border-radius: 0 0 40px 40px; padding-bottom: 26px; }
+.panel.home-top::after { width: 74px; height: 16px; border-radius: 16px 16px 0 0; }
+
+/* Tonight: poster tucked into a frosted glass pocket */
+.tn-card { height: 488px; border-radius: 34px; box-shadow: var(--edge); }
+.tn-in { padding: 18px 12px 12px; }
+.tn-poster { width: 168px; margin-top: 16px; z-index: 1; border-radius: 20px; }
+.tn-pocket { position: relative; z-index: 2; margin-top: -64px; width: 100%; padding: 26px 16px 16px; border-radius: 28px;
+  background: color-mix(in srgb, var(--card) 42%, transparent); backdrop-filter: blur(22px) saturate(1.4); -webkit-backdrop-filter: blur(22px) saturate(1.4);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.45), inset 0 0 0 1px rgba(255,255,255,.18), 0 -12px 30px rgba(0,0,0,.08); display: flex; flex-direction: column; align-items: center; }
+.tn-notch { position: absolute; top: 10px; left: 50%; width: 30px; height: 4px; margin-left: -15px; border-radius: 4px; background: currentColor; opacity: .25; }
+.tn-title { margin-top: 0; font-size: 26px; }
+.tn-actions { margin-top: 12px; }
+
+/* Your week: Luma's day columns with dot stacks, then the bracket rail */
+.wk { flex-direction: row; justify-content: center; align-items: center; gap: 6px; padding: 6px 0; }
+.wk-n { display: flex; flex-direction: column; align-items: center; }
+.wk .n { font-size: 28px; }
+.wk .w { font-size: 11px; }
+.wk-dots { display: flex; flex-direction: column; gap: 4px; }
+.wk-dots i { width: 3px; height: 3px; border-radius: 50%; background: var(--dotc, currentColor); opacity: .9; }
+.wk-dots i.mv { width: 5px; height: 5px; background: var(--accent); margin-left: -1px; }
+.wk-dots i.tv { width: 5px; height: 5px; background: var(--panel-ink); margin-left: -1px; }
+.wk.today .n { color: var(--panel-ink); }
+.wk-rail { margin-top: 10px; }
+.rail { display: flex; align-items: center; gap: 4px; height: 56px; padding: 0 10px; border-radius: 999px; background: var(--card); box-shadow: var(--edge); color: var(--panel-ink); overflow: hidden; }
+.rail-dots { display: flex; align-items: center; gap: 0; flex: 1; justify-content: space-around; min-width: 0; }
+.rail-dots.l { justify-content: space-around; }
+.rd { width: 3px; height: 3px; border-radius: 50%; background: var(--dotc, currentColor); flex-shrink: 0; }
+.rd.mv { width: 6px; height: 6px; background: var(--accent); }
+.rd.tv { width: 6px; height: 6px; background: var(--panel-ink); }
+.rail-br { font-size: 30px; font-weight: 300; line-height: 1; color: var(--panel-ink); opacity: .55; margin-top: -4px; }
+.rail-pill { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; padding: 6px 14px; max-width: 58%; border-radius: 999px; background: var(--panel); box-shadow: var(--edge), 0 6px 18px rgba(0,0,0,.08); position: relative; text-align: center; }
+.rail-pill .rd { position: absolute; top: 5px; left: 50%; margin-left: -3px; }
+.rail-pill b { font-size: 14px; font-weight: 500; line-height: 1.15; margin-top: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.rail-pill small { font-size: 11px; color: var(--panel-muted); }
+.rail-pill.empty { max-width: none; flex: 0 1 auto; font-size: 12.5px; color: var(--panel-muted); padding: 8px 14px; }
+
+/* vibe + browse tiles: glass squircles with a living glow */
+.glow { border-radius: var(--r-tile); border: 0; box-shadow: var(--edge), 0 0 34px rgba(215,25,33,.12); flex-basis: 156px; height: 188px; }
+.glow.gray { box-shadow: var(--edge); }
+.glow::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(160deg, rgba(255,255,255,.13), rgba(255,255,255,0) 36%); pointer-events: none; z-index: 1; }
+.glow .chev { width: 32px; height: 32px; background: rgba(255,255,255,.1); border-color: rgba(255,255,255,.2); backdrop-filter: blur(8px); }
+.glow .gt { font-size: 17px; font-weight: 400; }
+.browse { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.btile { position: relative; height: 128px; border-radius: 26px; overflow: hidden; background: #1A0607; color: #fff; padding: 14px; display: flex; align-items: flex-end; box-shadow: var(--edge); isolation: isolate; }
+.btile.gray { background: #1E1F21; }
+.btile svg.blob { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; }
+.btile::after { content: ""; position: absolute; inset: 0; background: linear-gradient(160deg, rgba(255,255,255,.12), rgba(255,255,255,0) 40%); pointer-events: none; }
+.btile .bt { font-size: 16px; line-height: 1.15; text-shadow: 0 1px 14px rgba(0,0,0,.4); }
+.btile .chev { position: absolute; top: 12px; right: 12px; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.2); }
+.btile .chev svg { width: 12px; height: 12px; }
+
+/* ---------- Title: duotone hero with a motion streak ---------- */
+.t-hero .bg { filter: grayscale(1) contrast(1.08) brightness(.9); }
+.t-hero .tone { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(215,25,33,.0) 0%, rgba(150,16,22,.42) 55%, rgba(90,8,12,.55) 100%); mix-blend-mode: color; pointer-events: none; }
+.t-hero .streak { position: absolute; inset: 0; background-size: cover; background-position: center 20%; filter: grayscale(1) brightness(1.15) url(#hstreak); opacity: .75;
+  -webkit-mask-image: linear-gradient(90deg, #000 0%, rgba(0,0,0,.85) 22%, transparent 55%); mask-image: linear-gradient(90deg, #000 0%, rgba(0,0,0,.85) 22%, transparent 55%); transform: scaleX(1.08); transform-origin: left; pointer-events: none; }
+.t-hero::after { z-index: 1; }
+[data-theme="light"] .t-hero .tone { background: linear-gradient(180deg, rgba(215,25,33,0) 0%, rgba(215,25,33,.28) 60%, rgba(215,25,33,.18) 100%); }
+/* the callout: a frosted card pinned to the poster with a leader line */
+.t-call { position: absolute; right: 16px; bottom: 168px; z-index: 3; width: 148px; padding: 12px 14px 12px; border-radius: 20px; color: #fff;
+  background: rgba(20,21,22,.45); backdrop-filter: blur(16px) saturate(1.3); -webkit-backdrop-filter: blur(16px) saturate(1.3); box-shadow: inset 0 0 0 1px rgba(255,255,255,.18); }
+.t-call span { font-size: 12px; opacity: .8; display: block; }
+.t-call b { display: block; font-size: 30px; font-weight: 300; letter-spacing: -0.02em; line-height: 1.05; margin: 2px 0 8px; }
+.t-call b small { font-size: 13px; opacity: .7; margin-left: 2px; }
+.t-call .dotmatrix { grid-template-columns: repeat(12, 1fr); gap: 4px; }
+.t-call .dotmatrix i { background: rgba(255,255,255,.28); }
+.t-call .dotmatrix i.on { background: #fff; }
+.t-lead { position: absolute; left: -46px; top: 50%; width: 46px; height: 60px; border-top: 1px solid rgba(255,255,255,.55); border-left: 1px solid rgba(255,255,255,.55); border-top-left-radius: 10px; pointer-events: none; }
+.t-lead::after { content: ""; position: absolute; left: -4px; bottom: -4px; width: 7px; height: 7px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 4px rgba(255,255,255,.18); }
+/* genre chips: glass pills */
+.gchips { display: flex; gap: 8px; flex-wrap: wrap; }
+.gchip { padding: 8px 14px; border-radius: 999px; font-size: 14px; background: var(--surface); box-shadow: var(--edge); color: var(--ink-2); }
+/* action row never overflows the phone */
+.t-actions { overflow-x: auto; scrollbar-width: none; margin: 0 calc(-1 * var(--pad)); padding: 2px var(--pad); }
+.t-actions::-webkit-scrollbar { display: none; }
+.t-actions .round { width: 52px; height: 52px; }
+
+/* ---------- Ice Engine verdict: the glass glow tile ---------- */
+.espresso-v { position: relative; overflow: hidden; min-height: 128px !important; padding: 18px 18px !important; color: #fff !important; isolation: isolate;
+  background: radial-gradient(130% 120% at 85% 100%, #4a080c 0%, #220406 60%, #140203 100%) !important; box-shadow: inset 0 0 0 1px rgba(255,255,255,.1), 0 0 40px rgba(215,25,33,.18) !important; }
+.espresso-v.lv0, .espresso-v.lv1 { background: radial-gradient(130% 120% at 85% 100%, #2f2526 0%, #1d1a1b 60%, #151314 100%) !important; box-shadow: inset 0 0 0 1px rgba(255,255,255,.1) !important; }
+.espresso-v .ev-cup { position: absolute; right: -14px; bottom: -28px; width: 150px; height: 170px; z-index: -1; }
+.espresso-v .ev-cup svg { width: 100%; height: 100%; }
+.espresso-v .ev-tx .k, .espresso-v .ev-d { color: rgba(255,255,255,.72) !important; }
+.espresso-v .ev-n { font-size: 30px; }
+.espresso-v .ev-pct { position: absolute; right: 18px; top: 16px; font-size: 14px; color: rgba(255,255,255,.75); }
+.espresso-v .ev-pct small { color: rgba(255,255,255,.6); }
+.espresso-v .ev-m { color: #fff; }
+.espresso-v::after { content: ""; position: absolute; inset: 0; background: linear-gradient(160deg, rgba(255,255,255,.12), rgba(255,255,255,0) 36%); pointer-events: none; }
+
+/* franchise timeline: the numbered vertical sequence */
+.timeline { counter-reset: tl; padding-left: 44px; }
+.tl-item { counter-increment: tl; }
+.tl-item::after { content: counter(tl, decimal-leading-zero); position: absolute; left: -44px; top: 50%; transform: translateY(-50%); font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.tl-item::before { left: -15px; background: none; border-left: 1px dashed var(--line); }
+.tl-item .node { left: -21px; }
+.tl-item img, .tl-item .tl-ph { width: 52px; height: 74px; border-radius: 14px; box-shadow: var(--edge); }
+/* verdict: four glowing cups; the chosen one lights up */
+.vs { gap: 8px; }
+.vbtn.glowv { position: relative; height: 112px; padding: 0 0 10px; border-radius: 22px; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; background: #1E1F21; color: rgba(255,255,255,.75); border: 0; box-shadow: inset 0 0 0 1px rgba(255,255,255,.07); isolation: isolate; }
+.vbtn.glowv .vg { position: absolute; left: 50%; top: -4px; width: 92px; height: 104px; margin-left: -46px; z-index: -1; opacity: .55; transition: opacity .3s, transform .4s var(--spring); }
+.vbtn.glowv .vg svg { width: 100%; height: 100%; }
+.vbtn.glowv .vn { font-size: 13px; position: relative; }
+.vbtn.glowv[aria-pressed="true"] { color: #fff; background: radial-gradient(130% 110% at 50% 100%, #4a080c 0%, #220406 70%); box-shadow: inset 0 0 0 1px rgba(255,255,255,.12), 0 0 26px rgba(215,25,33,.3); }
+.vbtn.glowv.lv0[aria-pressed="true"], .vbtn.glowv.lv1[aria-pressed="true"] { background: radial-gradient(130% 110% at 50% 100%, #3a2f30 0%, #1d1a1b 70%); box-shadow: inset 0 0 0 1px rgba(255,255,255,.14); }
+.vbtn.glowv[aria-pressed="true"] .vg { opacity: 1; transform: scale(1.06); }
+[data-theme="light"] .vbtn.glowv:not([aria-pressed="true"]) { background: #E9E9EC; color: #303030; }
+.t-lead { left: -58px; width: 58px; height: 74px; }
+details.fold > summary { list-style: none; cursor: pointer; }
+details.fold > summary::-webkit-details-marker { display: none; }
+details.fold > summary h2 { margin: 0; }
+details.fold > summary h2::after { content: ""; width: 8px; height: 8px; margin-left: auto; border-right: 1.6px solid var(--muted); border-bottom: 1.6px solid var(--muted); transform: rotate(45deg) translateY(-3px); transition: transform .25s var(--ease); }
+details.fold[open] > summary h2::after { transform: rotate(225deg) translateY(-2px); }
+details.fold[open] > summary { margin-bottom: 14px; }
+details.fold > summary h2 small { margin-left: 8px; }
+.vbtn.glowv .vg { top: 8px; width: 74px; height: 84px; margin-left: -37px; opacity: .8; }
+.vbtn.glowv { height: 116px; }
+[data-theme="light"] .vbtn.glowv:not([aria-pressed="true"]) .vg { filter: brightness(.55) contrast(1.2); }
+.screen > .gbanner { margin-top: 56px; }
+details.fold > summary h2 { display: flex; align-items: baseline; gap: 8px; font-size: 22px; }
+details.fold > summary h2 small { font-size: 14px; color: var(--muted); letter-spacing: 0; margin-left: 0; }
+details.fold > summary h2::after { align-self: center; }
+.glow.vcount { background: radial-gradient(130% 110% at 50% 100%, #4a080c 0%, #220406 70%); }
+.glow.vcount.gray { background: radial-gradient(130% 110% at 50% 100%, #2f2c2d 0%, #1a1a1b 70%); }
+.glow .vcup { position: absolute; right: -16px; bottom: -14px; width: 104px; height: 118px; z-index: 0; opacity: .95; }
+.glow .vcup svg { width: 100%; height: 100%; }
+/* the cup breaks out of the card (rim + crema above the edge), steam stays short */
+.gb-cup { position: absolute; right: 2px; top: -112px; width: 214px; height: 243px; pointer-events: none; }
+.gb-cup svg { width: 100%; height: 100%; overflow: visible; }
+.screen > .gbanner { margin-top: 40px; }
+@keyframes gbsteam { 0%, 100% { opacity: .45; transform: translateY(3px); } 50% { opacity: 1; transform: translateY(-3px); } }
+/* banner cup lives inside the card, settled into the corner like the verdict tile */
+.gbanner { overflow: hidden; isolation: isolate; }
+.gb-cup { top: auto; right: -26px; bottom: -46px; width: 236px; height: 268px; z-index: 0; }
+.gbanner h3, .gbanner p, .gb-arrow, .gb-btn { z-index: 1; }
+.screen > .gbanner { margin-top: 14px; }
+.gbanner::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(160deg, rgba(255,255,255,.1), rgba(255,255,255,0) 36%); pointer-events: none; z-index: 2; }
+.gb-cup { right: -4px; bottom: -34px; width: 196px; height: 222px; }
+.gb-cup { right: 4px; bottom: -14px; width: 190px; height: 215px; }
+.gb-cup.iced { right: 14px; bottom: -22px; width: 170px; height: 193px; }
+.gb-cup.iced { right: 10px; bottom: -26px; width: 186px; height: 211px; }
+
 </style>
 </head>
 <body>
 <div id="splash" aria-hidden="true"><span class="wm"><i></i><b>Espresso</b></span><div class="ft">by The FreakO</div></div>
 <div id="app"></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="hstreak" x="-20%" y="0" width="140%" height="100%"><feGaussianBlur stdDeviation="28 0"/></filter></svg>
 <div id="sheet-host"></div>
 <script>
 // Optional: put your keys here so every phone that opens Espresso is ready to go.
@@ -1234,9 +1435,19 @@ const VIBES = [
   { k: "vibe-chill", t: "Spine-chillers", s: "Horror done right", shape: "crown", p: { with_genres: "27", sort_by: "vote_average.desc", "vote_count.gte": 800 } },
   { k: "vibe-anime", t: "Anime nights", s: "Hand-drawn wonders", shape: "wave", p: { with_genres: "16", with_original_language: "ja", sort_by: "vote_average.desc", "vote_count.gte": 300 } }
 ];
+const BROWSE_TILES = [
+  { k: "movies", t: "All movies", shape: "crown", tone: "red" }, { k: "shows", t: "All shows", shape: "wave", tone: "gray" },
+  { k: "stunning", t: "Visually stunning", shape: "peak", tone: "gray" }, { k: "scifim", t: "Sci-fi films", shape: "drop", tone: "red" },
+  { k: "scifit", t: "Sci-fi series", shape: "crown", tone: "red" }, { k: "drama", t: "Drama series", shape: "wave", tone: "gray" },
+  { k: "comedy", t: "Comedy series", shape: "peak", tone: "gray" }, { k: "docs", t: "Documentaries", shape: "drop", tone: "red" },
+  { k: "nonfic", t: "True stories", shape: "crown", tone: "red" }, { k: "kids", t: "Kids & family", shape: "wave", tone: "gray" },
+  { k: "netflix", t: "Netflix", shape: "peak", tone: "gray" }, { k: "prime", t: "Prime Video", shape: "drop", tone: "red" },
+  { k: "hotstar", t: "JioHotstar", shape: "crown", tone: "red" }, { k: "apple", t: "Apple TV", shape: "wave", tone: "gray" },
+  { k: "mubi", t: "MUBI", shape: "peak", tone: "gray" }, { k: "crunchy", t: "Crunchyroll", shape: "drop", tone: "red" }
+];
 const SHELVES = () => { const base = BASE_SHELVES(); const i = base.findIndex(s => s.k === "watchlist") + 1; base.splice(i, 0, ...engineShelves()); return base; };
 const BASE_SHELVES = () => [
-  { k: "trending", t: "Trending this week", mode: "wide", ratio: "16/10", src: async () => items(await tmdb("/trending/all/week")).filter(x => x.backdrop).slice(0, 12), noMore: true },
+  { k: "trending", t: "Trending in India", mode: "wide", ratio: "16/10", src: async () => items(await tmdb("/trending/all/week")).filter(x => x.backdrop).slice(0, 12), noMore: true },
   { k: "watchlist", t: "Watchlist", sub: "Movies and shows you added.", src: async () => libItems("want").filter(x => x.type !== "collection").slice(0, 20), more: "#/library", noMore: true },
   { k: "new", t: "New Releases", sub: "Fresh on streaming in India.", src: p => discoverBoth({ watch_region: REGION, with_watch_monetization_types: "flatrate|rent|buy|free|ads", "primary_release_date.gte": daysFrom(-60), "primary_release_date.lte": todayISO(), "first_air_date.gte": daysFrom(-60), "first_air_date.lte": todayISO(), sort_by: "popularity.desc", "vote_count.gte": 5 }, p) },
   { k: "theatres", t: "Best in Theatres This Week", src: async p => items(await tmdb("/movie/now_playing", { region: REGION, page: p }), "movie").sort((a, b) => b.pop - a.pop) },
@@ -1440,9 +1651,10 @@ function tonightCard(p) {
     <div class="tn-in">
       <div class="tn-kick">${p.mine ? esc((p.kick || "Tonight") + " · from your watchlist") : "Trending tonight"}</div>
       <a class="tn-poster" href="${routeOf(p)}">${imgTag(IMG(p.poster, "w500"), p.title)}</a>
+      <div class="tn-pocket"><i class="tn-notch"></i>
       <div class="tn-title">${esc(p.title)}</div>
       <div class="tn-meta">${esc(meta)}${p.genres && p.genres.length ? ` · ${esc(p.genres.join(", "))}` : ""}</div>
-      <div class="tn-actions"><a class="btn white" href="${routeOf(p)}">Details</a><button class="round ${inLib(p) ? "on" : ""}" data-act="quick-add" data-it='${esc(JSON.stringify({ id: p.id, type: p.type, title: p.title, date: p.date, poster: p.poster, backdrop: p.backdrop, genre_ids: p.genre_ids || [] }))}' aria-label="Add to watchlist">${inLib(p) ? I.check : I.plus}</button></div>
+      <div class="tn-actions"><a class="btn white" href="${routeOf(p)}">Details</a><button class="round ${inLib(p) ? "on" : ""}" data-act="quick-add" data-it='${esc(JSON.stringify({ id: p.id, type: p.type, title: p.title, date: p.date, poster: p.poster, backdrop: p.backdrop, genre_ids: p.genre_ids || [] }))}' aria-label="Add to watchlist">${inLib(p) ? I.check : I.plus}</button></div></div>
     </div></div></div>`;
 }
 ACTS["quick-add"] = a => {
@@ -1454,8 +1666,8 @@ function weekStrip() {
   const center = S.homeDay || todayISO();
   return [-2, -1, 0, 1, 2].map(o => {
     const dk = addDays(center, o), rel = releasesOn(dk), d = dkDate(dk), today = dk === todayISO();
-    const thumbs = rel.slice(0, 2).map((r, i) => `<span class="wk-th" style="z-index:${3 - i}">${r.poster ? `<img src="${IMG(r.poster, "w92")}" alt="">` : ""}</span>`).join("");
-    return `<button class="wk ${today ? "today" : ""}" data-act="wk-day" data-day="${dk}" aria-label="${esc(d.toDateString())}"><span class="n num">${d.getDate()}</span><span class="w">${today ? "today" : d.toLocaleDateString("en-IN", { weekday: "short" }).toLowerCase()}</span><span class="wk-stack">${thumbs || '<i class="wk-none"></i>'}${rel.length > 2 ? `<b>+${rel.length - 2}</b>` : ""}</span></button>`;
+    const stack = Array.from({ length: 4 }, (_, i) => { const r = rel[i]; return `<i class="${r ? (r.type === "tv" ? "tv" : "mv") : ""}"></i>`; }).join("");
+    return `<button class="wk ${today ? "today" : ""} ${rel.length ? "has" : ""}" data-act="wk-day" data-day="${dk}" aria-label="${esc(d.toDateString())}${rel.length ? `, ${rel.length} release${rel.length > 1 ? "s" : ""}` : ""}"><span class="wk-n"><span class="n num">${d.getDate()}</span><span class="w">${today ? "today" : d.toLocaleDateString("en-IN", { weekday: "short" }).toLowerCase()}</span></span><span class="wk-dots">${stack}</span></button>`;
   }).join("");
 }
 ACTS["wk-day"] = a => {
@@ -1463,24 +1675,47 @@ ACTS["wk-day"] = a => {
   const label = dkDate(dk).toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long" });
   openSheet(`<h3>${esc(label)}</h3>${rel.length ? `<div class="card" style="padding:4px 16px">${rel.map(x => { const n = x.type === "tv" && cache[x.id] && cache[x.id].n; return `<a class="lrow" href="${routeOf(x)}"><div class="th">${x.poster ? `<img src="${IMG(x.poster, "w154")}" alt="">` : ""}</div><div class="tx"><b>${esc(x.title)}</b><span>${n ? `S${n.s} E${n.e}${n.name ? " · " + esc(n.name) : ""}` : "Release"}</span></div><span class="end">${I.chev}</span></a>`; }).join("")}</div>` : `<p class="label">Nothing from your list releases this day.</p>`}<a class="btn ghost block" href="#/upcoming">See everything upcoming</a>`);
 };
-ACTS["home-shift"] = a => { S.homeDay = addDays(S.homeDay || todayISO(), +a.dataset.n); $("#wk").innerHTML = weekStrip(); };
+ACTS["home-shift"] = a => { S.homeDay = addDays(S.homeDay || todayISO(), +a.dataset.n); $("#wk").innerHTML = weekStrip(); $("#wk-rail").innerHTML = weekRail(); };
+// the next two weeks as a rail of dots, with the next release from your list held in a bracketed pill
+function weekRail() {
+  const t = todayISO(); let next = null, nd = null; const cells = [];
+  for (let o = 0; o < 21; o++) { const dk = addDays(t, o), rel = releasesOn(dk); if (!next && rel.length) { next = rel[0]; nd = dk; } cells.push({ dk, n: rel.length, tv: rel.some(r => r.type === "tv"), mv: rel.some(r => r.type !== "tv") }); }
+  const dots = c => `<i class="rd${c.n ? (c.mv ? " mv" : " tv") : ""}"></i>`;
+  if (!next) return `<div class="rail"><div class="rail-dots">${cells.map(dots).join("")}</div><span class="rail-pill empty">Nothing from your list in the next 3 weeks</span></div>`;
+  const idx = cells.findIndex(c => c.dk === nd), d = Math.round((dkDate(nd) - dkDate(t)) / 864e5);
+  const when = d === 0 ? "Today" : d === 1 ? "Tomorrow" : dkDate(nd).toLocaleDateString("en-IN", { day: "numeric", month: "short" });
+  const left = cells.slice(0, Math.max(0, idx)), right = cells.slice(idx + 1);
+  return `<a class="rail" href="${routeOf(next)}"><div class="rail-dots l">${left.map(dots).join("")}</div><span class="rail-br">(</span><span class="rail-pill"><i class="rd ${next.type === "tv" ? "tv" : "mv"}"></i><b>${esc(next.title)}</b><small>${esc(when)}</small></span><span class="rail-br">)</span><div class="rail-dots r">${right.map(dots).join("")}</div></a>`;
+}
 
 let HOME_SHELVES = [];
+const BROWSE_KEYS = ["stunning", "scifim", "scifit", "docs", "nonfic", "kids", "comedy", "drama", "movies", "shows", "top10", "netflix", "prime", "hotstar", "apple", "mubi", "crunchy"];
+function myServices() {
+  const q = (ENG.quiz || {}).ott || [];
+  const keys = q.map(n => (QZ_OTT.find(o => o.k === n) || {}).p).filter(Boolean).map(p => ({ crunchy: "crunchy", mubi: "mubi", apple: "apple", hotstar: "hotstar", prime: "prime", netflix: "netflix" })[p]).filter(Boolean);
+  return [...new Set(keys.length ? keys : ["netflix", "prime"])].slice(0, 2);
+}
+function homeShelf(s) {
+  if (s.k === "festive") { const m = new Date().getMonth(); return m === 11 || m === 0 || m === 9 || m === 10; }
+  if (s.prov) return myServices().includes(s.prov);
+  return !BROWSE_KEYS.includes(s.k);
+}
 async function vHome(app) {
   document.title = "Espresso";
-  HOME_SHELVES = orderShelves(SHELVES());
+  HOME_SHELVES = orderShelves(SHELVES().filter(homeShelf));
   app.innerHTML = `<div class="page">
-  <section class="panel">
+  <section class="panel home-top">
     <div class="panel-top">${WM()}<div class="top-actions"><a class="icon-btn" href="#/search" aria-label="Search">${I.search}</a><a class="avatar" href="#/more">${esc((S.name || "?").slice(0, 1).toUpperCase())}</a></div></div>
     <h1>Tonight <small>${new Date().toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short" })}</small></h1>
     <div class="tn"><div class="tn-track" id="tn"><div class="tn-slide"><div class="tn-card skel"></div></div></div><div class="dots" id="tn-dots"></div></div>
-    <div class="wk-head"><span>This week on your list</span><a class="link-btn" href="#/upcoming">All upcoming</a></div>
+    <div class="wk-head"><span>Your week</span><a class="link-btn" href="#/upcoming">All upcoming</a></div>
     <div class="datestrip wkstrip"><button class="icon-btn" data-act="home-shift" data-n="-5" aria-label="Earlier">${I.chevL}</button><div class="wk-days" id="wk">${weekStrip()}</div><button class="icon-btn" data-act="home-shift" data-n="5" aria-label="Later">${I.chev}</button></div>
+    <div class="wk-rail" id="wk-rail">${weekRail()}</div>
   </section>
   <div class="ticker" id="ticker" aria-label="Coming soon"><div class="tk-track"></div></div>
   <div class="screen">
     ${importBanner()}
-    ${S.keys.tmdb ? (!ENG.quiz && !store.get("quizSkip", false) ? glowBanner({ t: "Teach the Ice Engine your taste", s: "Two minutes: services, film cultures, eras and a few “this or that” picks.", btn: "Take the quiz", href: "#/quiz", steam: 2 }) : hasTaste() ? glowBanner({ t: "Can't decide what to watch?", s: "Let the Ice Engine pick one for tonight.", btn: "✦ Pick for me", act: "pick-me", steam: 3 }) : "") : ""}
+    ${S.keys.tmdb ? (!ENG.quiz && !store.get("quizSkip", false) ? glowBanner({ t: "Teach the Ice Engine your taste", s: "Two minutes: services, film cultures, eras and a few “this or that” picks.", btn: "Take the quiz", href: "#/quiz", iced: true }) : hasTaste() ? glowBanner({ t: "Can't decide what to watch?", s: "Let the Ice Engine pick one for tonight.", btn: "✦ Pick for me", act: "pick-me", iced: true }) : "") : ""}
     <section class="shelf"><div class="section-title"><div>Pick a vibe<small>Tell Espresso how you feel tonight.</small></div></div>
       <div class="glow-row">${VIBES.map((v, i) => `<a class="glow ${i % 2 ? "gray" : ""}" href="#/shelf/${v.k}">${blob(v.shape, i % 2 ? "gray" : "red")}<span class="chev">${I.chev}</span><div><div class="gt">${esc(v.t)}</div></div><div class="gb">${esc(v.s)}</div></a>`).join("")}</div></section>
     ${HOME_SHELVES.map(s => shelfHTML(s.k, s.t, s.sub, s.noMore ? s.more || "" : `#/shelf/${s.k}`, s.ratio, true)).join("")}
@@ -1496,7 +1731,7 @@ async function vHome(app) {
     let t; tr.addEventListener("scroll", () => { clearTimeout(t); t = setTimeout(() => { const i = Math.round(tr.scrollLeft / tr.clientWidth); $$("i", dots).forEach((d, j) => d.classList.toggle("on", i === j)); }, 60); }, { passive: true });
   }).catch(e => { const tn = $(".tn"); if (tn) tn.outerHTML = errorBox(e); });
   HOME_SHELVES.forEach(s => { const sec = $(`[data-shelf="${s.k}"]`); lazy(sec, async () => { try { await genres().catch(() => {}); const list = (await shelfSrc(s)(1)).filter(it => s.k === "watchlist" || s.eng || !ENG.fb[keyOf(it)] || (ENG.fb[keyOf(it)].t === "snooze" && ENG.fb[keyOf(it)].until < Date.now())); fillRow(sec, list, s.mode || ""); if (list.length) shelfSeen(s.k); } catch (e) { sec.remove(); } }); });
-  refreshNextEpisodes().then(ch => { if (ch && $("#wk")) $("#wk").innerHTML = weekStrip(); if (ch) fillTicker($("#ticker"), true); });
+  refreshNextEpisodes().then(ch => { if (ch && $("#wk")) { $("#wk").innerHTML = weekStrip(); $("#wk-rail").innerHTML = weekRail(); } if (ch) fillTicker($("#ticker"), true); });
   fillTicker($("#ticker"));
 }
 
@@ -1605,12 +1840,12 @@ async function vTitle(app, type, id) {
   const seenR = new Set(); const similar = items(d.recommendations || {}, type).concat(items(d.similar || {}, type)).filter(r => r.id !== it.id && !seenR.has(r.id) && seenR.add(r.id)).slice(0, 20);
   app.innerHTML = `<div class="page">
   ${topbar(it.title, { back: true, right: `<button class="icon-btn" data-act="share" aria-label="Share">${I.share}</button>` })}
-  <div class="t-hero" ${it.backdrop ? `data-act="view" data-g="b" data-i="0"` : it.poster ? `data-act="view" data-g="p" data-i="0"` : ""}><div class="bg" style="background-image:url('${IMG(it.backdrop || it.poster, "w1280")}')"></div></div>
+  <div class="t-hero" ${it.backdrop ? `data-act="view" data-g="b" data-i="0"` : it.poster ? `data-act="view" data-g="p" data-i="0"` : ""}><div class="bg" style="background-image:url('${IMG(it.backdrop || it.poster, "w1280")}')"></div><div class="streak" style="background-image:url('${IMG(it.backdrop || it.poster, "w780")}')"></div><div class="tone"></div>${(() => { try { if (!hasTaste()) return ""; const m = Math.round(matchOf({ ...it, votes: d.vote_count, vote: d.vote_average, pop: d.popularity, lang: d.original_language, genre_ids: (d.genres || []).map(g => g.id) }).p * 100); TITLE_MATCH = { k: keyOf(it), m }; return `<div class="t-call"><span>Match for you</span><b class="num">${m}<small>%</small></b>${dotMatrix(m / 100, 24)}<i class="t-lead"></i></div>`; } catch (e) { return ""; } })()}</div>
   <div class="t-head"><div class="poster" ${it.poster ? `data-act="view" data-g="p" data-i="0"` : ""}><div class="no-img">${esc(it.title)}</div>${imgTag(IMG(it.poster, "w500"), it.title)}</div>
     <div style="min-width:0;padding-bottom:2px"><div class="kicker">${esc(kicker)}</div><h1 class="t-name">${esc(it.title)}</h1>
     <div class="t-meta">${it.date ? `<span>${yearOf(it.date)}</span>` : ""}${runtime ? `<span>${runtime}</span>` : ""}${cert ? `<span class="cert">${esc(cert)}</span>` : ""}</div></div></div>
   <div class="screen">
-    ${(d.genres || []).length ? `<div class="t-meta" style="margin-top:0">${esc(d.genres.map(g => g.name).join(" · "))}</div>` : ""}
+    ${(d.genres || []).length ? `<div class="gchips">${d.genres.map(g => `<a class="gchip" href="#/shelf/genre-${type}-${g.id}">${esc(g.name)}</a>`).join("")}</div>` : ""}
     <div class="t-actions" id="acts"></div>
     <div id="award"></div>
     <div class="paperwrap"><div class="stats" id="scores">${scoreCards(d, null)}</div></div>
@@ -1738,7 +1973,7 @@ function personalVerdict(z) {
 function rememberScores(key, es) { if (!es) return; SV[key] = es.z; store.set("sv", SV); }
 
 // Tiles stay clean: label, number, graphic. Tap any tile for the details.
-let SCORE_CTX = null;
+let SCORE_CTX = null, TITLE_MATCH = null;
 function scoreCards(d, o) {
   const inp = scoreInputs(d, o), es = espressoScore(inp);
   const key = `${d.title !== undefined ? "movie" : "tv"}:${d.id}`;
@@ -1749,9 +1984,9 @@ function scoreCards(d, o) {
   const em = `<div class="v" style="font-size:15px;color:var(--muted-d)">${pending}</div>`;
   const tm = Math.round((d.vote_average || 0) * 10);
   const lvl = pv ? pv.level : es ? es.level : null;
-  const hero = es ? `<button class="stat espresso-v" data-act="esp-why">
-      <div class="ev-cup">${cupIcon(lvl, lvl === 3 ? "var(--accent)" : "currentColor")}</div>
-      <div class="ev-tx"><div class="k">${pv ? "Ice Engine · for you" : "Ice Engine verdict"}</div><div class="ev-n">${VERDICTS[lvl].n}</div><div class="ev-d">${VERDICTS[lvl].d}${(() => { try { if (!hasTaste()) return ""; const it = { id: d.id, type: key.split(":")[0], genre_ids: (d.genres || []).map(g => g.id), lang: d.original_language, date: d.release_date || d.first_air_date, vote: d.vote_average, votes: d.vote_count, pop: d.popularity }; return ` · <b class="ev-m">${Math.round(matchOf(it).p * 100)}% match</b>`; } catch (e) { return ""; } })()}</div></div>
+  const hero = es ? `<button class="stat espresso-v lv${lvl}" data-act="esp-why">
+      <div class="ev-cup">${cupGlow(lvl)}</div>
+      <div class="ev-tx"><div class="k">${pv ? "Ice Engine · for you" : "Ice Engine verdict"}</div><div class="ev-n">${VERDICTS[lvl].n}</div><div class="ev-d">${VERDICTS[lvl].d}${(() => { try { if (!hasTaste()) return ""; const it = { id: d.id, type: key.split(":")[0], genre_ids: (d.genres || []).map(g => g.id), lang: d.original_language, date: d.release_date || d.first_air_date, vote: d.vote_average, votes: d.vote_count, pop: d.popularity }; const mm = TITLE_MATCH && TITLE_MATCH.k === keyOf(it) ? TITLE_MATCH.m : Math.round(matchOf(it).p * 100); return ` · <b class="ev-m">${mm}% match</b>`; } catch (e) { return ""; } })()}</div></div>
       <div class="ev-pct num">${es.pct}<small>th</small></div></button>` : "";
   return `${hero}
   <button class="stat sc" data-act="score-src" data-s="tmdb"><div><div class="k">TMDB users</div>${d.vote_count ? `<div class="v num">${tm}<span class="unit">%</span></div>` : em}</div>${d.vote_count ? dotMatrix(tm / 100, 40) : ""}</button>
@@ -1900,20 +2135,47 @@ ACTS.awards = async () => {
       `<p class="attrib" style="margin-top:14px">Source: Wikidata, the open database behind Wikipedia. New wins can take a few days to appear.</p>`;
   } catch (e) { if (body()) body().innerHTML = `<p class="label">Couldn't reach Wikidata right now. IMDb has the full list.</p>`; }
 };
+// the cup as a blurred glow: steam wisps follow the level (Double Shot 3, Espresso 2, Decaf 1, Cold 0)
+let CG_ID = 0;
+// a cup full of espresso: blurred glowing body, a visible crema surface at the rim, short steam wisps
+function cupGlow(level, gray) {
+  const id = ++CG_ID, n = [0, 1, 2, 3][level] ?? 0;
+  const st = gray ? ["#2a2b2d", "#76777a", "#dcdddf"] : level <= 1 ? ["#3a2a2b", "#8f6d70", "#d8b9bb"] : ["#7a0b10", "#E0353D", "#FBC3C5"];
+  const crema = gray ? ["#1c1d1e", "#3c3d3f", "#9a9b9e"] : level <= 1 ? ["#221718", "#4a3133", "#b08f92"] : ["#2a0406", "#6e0a0f", "#F2A0A4"];
+  const wisps = ["M118 150 C108 138 128 130 118 116", "M150 148 C140 134 160 126 150 108", "M182 150 C172 138 192 130 182 116"].filter((_, i) => n === 3 || (n === 2 && i !== 1) || (n === 1 && i === 1));
+  return `<svg viewBox="0 0 300 340" aria-hidden="true"><defs>
+    <radialGradient id="cgg${id}" cx="50%" cy="72%" r="62%"><stop offset="0" stop-color="${st[0]}"/><stop offset=".45" stop-color="${st[1]}"/><stop offset="1" stop-color="${st[2]}"/></radialGradient>
+    <radialGradient id="cgc${id}" cx="50%" cy="50%" r="55%"><stop offset="0" stop-color="${crema[0]}"/><stop offset=".7" stop-color="${crema[1]}"/><stop offset="1" stop-color="${crema[2]}"/></radialGradient>
+    <filter id="cgf${id}" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="9"/></filter>
+    <filter id="cgr${id}" x="-20%" y="-60%" width="140%" height="220%"><feGaussianBlur stdDeviation="3"/></filter>
+    <filter id="cgs${id}" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="6"/></filter></defs>
+    <g filter="url(#cgs${id})" opacity=".75">${wisps.map((d, i) => `<path class="gb-st" style="animation-delay:${i * .6}s" d="${d}" stroke="${st[2]}" stroke-width="11" fill="none" stroke-linecap="round"/>`).join("")}</g>
+    <g filter="url(#cgf${id})"><path fill="url(#cgg${id})" d="M62 168 L238 168 L238 186 C282 186 284 244 234 248 C226 292 196 316 150 316 C104 316 74 292 66 248 L62 168 Z"/></g>
+    <g filter="url(#cgr${id})"><ellipse cx="150" cy="170" rx="86" ry="15" fill="url(#cgc${id})"/><ellipse cx="150" cy="170" rx="86" ry="15" fill="none" stroke="${st[2]}" stroke-width="4" opacity=".9"/></g></svg>`;
+}
+// iced takeaway coffee: domed lid, straw, ice cubes floating on a milky top. The Ice Engine's own cup.
+function icedGlow(gray) {
+  const id = ++CG_ID;
+  const st = gray ? ["#2a2b2d", "#6d6e71", "#dcdddf"] : ["#5a080c", "#C42A31", "#FBC3C5"];
+  return `<svg viewBox="0 0 300 340" aria-hidden="true"><defs>
+    <linearGradient id="icb${id}" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="${st[0]}"/><stop offset=".55" stop-color="${st[1]}"/><stop offset="1" stop-color="${st[2]}"/></linearGradient>
+    <linearGradient id="icl${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${st[2]}"/><stop offset="1" stop-color="${st[1]}" stop-opacity=".6"/></linearGradient>
+    <filter id="icf${id}" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="7"/></filter>
+    <filter id="ics${id}" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="3.5"/></filter></defs>
+    <g filter="url(#ics${id})"><path d="M168 118 L186 30" stroke="${st[2]}" stroke-width="11" stroke-linecap="round" opacity=".9"/></g>
+    <g filter="url(#icf${id})"><path d="M90 140 L210 140 L196 318 L104 318 Z" fill="url(#icb${id})"/></g>
+    <g filter="url(#ics${id})" opacity=".85">
+      <rect x="108" y="150" width="34" height="30" rx="7" fill="${st[2]}" opacity=".55" transform="rotate(-12 125 165)"/>
+      <rect x="150" y="146" width="36" height="32" rx="7" fill="${st[2]}" opacity=".45" transform="rotate(14 168 162)"/>
+      <rect x="128" y="186" width="30" height="28" rx="7" fill="${st[2]}" opacity=".35" transform="rotate(6 143 200)"/></g>
+    <g filter="url(#ics${id})"><path d="M82 136 Q150 96 218 136 L222 146 L78 146 Z" fill="url(#icl${id})" opacity=".95"/></g></svg>`;
+}
 // ---------- glow banner: the cup breaking out of a dark card ----------
 let GB_ID = 0;
 function glowBanner(o) {
-  const id = ++GB_ID, n = o.steam || 0;
-  const wisps = ["M112 150 C96 126 128 112 112 84 C102 66 118 54 112 40", "M150 150 C134 120 166 104 150 72 C140 52 156 40 150 24", "M188 150 C172 126 204 112 188 84 C178 66 194 54 188 40"].filter((_, i) => n === 3 || (n === 2 && i !== 1) || (n === 1 && i === 1));
   const btn = o.href ? `<a class="gb-btn" href="${o.href}">${esc(o.btn)}</a>` : `<button class="gb-btn" data-act="${o.act}">${esc(o.btn)}</button>`;
   return `<section class="gbanner"><div class="gb-fade"></div>
-    <svg class="gb-cup" viewBox="0 0 300 340" aria-hidden="true"><defs>
-      <radialGradient id="gbg${id}" cx="50%" cy="70%" r="62%"><stop offset="0" stop-color="#7a0b10"/><stop offset=".45" stop-color="#E0353D"/><stop offset="1" stop-color="#FBC3C5"/></radialGradient>
-      <filter id="gbf${id}" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="10"/></filter>
-      <filter id="gbs${id}" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="9"/></filter></defs>
-      <g filter="url(#gbs${id})" opacity=".85">${wisps.map((d, i) => `<path class="gb-st" style="animation-delay:${i * .6}s" d="${d}" stroke="#FBC3C5" stroke-width="16" fill="none" stroke-linecap="round"/>`).join("")}</g>
-      <g filter="url(#gbf${id})"><path fill="url(#gbg${id})" d="M62 168 L238 168 L238 186 C282 186 284 244 234 248 C226 292 196 316 150 316 C104 316 74 292 66 248 L62 168 Z"/></g>
-    </svg>
+    <span class="gb-cup ${o.iced ? "iced" : ""}">${o.iced ? icedGlow() : cupGlow(o.steam >= 3 ? 3 : 2)}</span>
     <h3>${esc(o.t)}</h3><p>${esc(o.s)}</p>
     <svg class="gb-arrow" viewBox="0 0 90 70" fill="none" stroke="var(--accent-2)" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M8 4 C44 2 66 20 58 40 C52 54 36 60 16 60"/><path d="M26 52 L15 60 L26 67"/></svg>
     ${btn}</section>`;
@@ -1950,7 +2212,7 @@ ACTS.trailer = () => { const t = TITLE_CTX && TITLE_CTX.trailer; if (t) playShee
 ACTS["play-vid"] = a => playSheet(a.dataset.key, a.dataset.name);
 function renderVerdict(ctx) {
   const l = inLib(ctx.it); const v = l && l.verdict != null ? l.verdict : null;
-  $("#verdict").innerHTML = `<h2 style="font-weight:400;font-size:20px;margin:0 0 14px;display:flex;justify-content:space-between;align-items:center">Your verdict <small style="font-size:12px;color:var(--muted)">Espresso rating</small></h2><div class="vs">${VERDICTS.map((x, i) => `<button class="vbtn" style="--vc:${x.c}" data-act="verdict" data-v="${i}" aria-pressed="${v === i}">${cupIcon(i, v === i ? x.c : "var(--muted-2)")}${esc(x.n)}</button>`).join("")}</div><p class="hint">${v != null ? `${esc(VERDICTS[v].n)}: ${esc(VERDICTS[v].d)}. Saved and marked as watched.` : "Cold = skip it · Decaf = timepass · Espresso = go for it · Double Shot = perfection"}</p>`;
+  $("#verdict").innerHTML = `<h2 style="font-weight:400;font-size:20px;margin:0 0 14px;display:flex;justify-content:space-between;align-items:center">Your verdict <small style="font-size:12px;color:var(--muted)">Espresso rating</small></h2><div class="vs">${VERDICTS.map((x, i) => `<button class="vbtn glowv lv${i}" data-act="verdict" data-v="${i}" aria-pressed="${v === i}"><span class="vg">${cupGlow(i, v !== i)}</span><span class="vn">${esc(x.n)}</span></button>`).join("")}</div><p class="hint">${v != null ? `${esc(VERDICTS[v].n)}: ${esc(VERDICTS[v].d)}. Saved and marked as watched.` : "Cold = skip it · Decaf = timepass · Espresso = go for it · Double Shot = perfection"}</p>`;
 }
 ACTS.verdict = a => {
   const ctx = TITLE_CTX; const v = +a.dataset.v; let l = inLib(ctx.it);
@@ -2170,6 +2432,8 @@ async function vSearch(app) {
     if (!S.keys.tmdb) { box.innerHTML = errorBox(new NoKey()); return; }
     box.innerHTML = `${S.recent.length ? `<div class="card"><h2>Recent<button class="link-btn" data-act="clear-recent">Clear</button></h2><div class="chips wrap">${S.recent.map(r => `<button class="chip" data-q="${esc(r)}">${esc(r)}</button>`).join("")}</div></div>` : ""}
       <section class="shelf"><div class="section-title"><div>Browse by vibe</div></div><div class="glow-row">${VIBES.map((v, i) => `<a class="glow ${i % 2 ? "gray" : ""}" href="#/shelf/${v.k}">${blob(v.shape, i % 2 ? "gray" : "red")}<span class="chev">${I.chev}</span><div class="gt">${esc(v.t)}</div><div class="gb">${esc(v.s)}</div></a>`).join("")}</div></section>
+      <section class="shelf"><div class="section-title"><div>Browse<small>Every genre, service and corner of the catalogue.</small></div></div>
+        <div class="browse">${BROWSE_TILES.map((b, i) => `<a class="btile ${b.tone}" href="#/shelf/${b.k}">${blob(b.shape, b.tone === "gray" ? "gray" : "red")}<span class="bt">${esc(b.t)}</span><span class="chev">${I.chev}</span></a>`).join("")}</div></section>
       <section class="shelf" id="trend"><div class="section-title"><div>Trending searches</div></div><div class="row">${skelRow()}</div></section>`;
     $$("[data-q]", box).forEach(b => b.onclick = () => { q.value = b.dataset.q; run(); });
     try { fillRow($("#trend"), items(await tmdb("/trending/all/day")).slice(0, 18)); } catch (e) { $("#trend").outerHTML = errorBox(e); }
@@ -2331,21 +2595,21 @@ async function vMore(app) {
   app.innerHTML = `<div class="page">${topbar("You")}<div class="screen" style="padding-top:4px">
   <div class="card" style="display:flex;align-items:center;gap:14px"><div class="avatar" style="width:56px;height:56px;font-size:20px">${esc((S.name || "?").slice(0, 1).toUpperCase())}</div><div><div style="font-size:20px">${esc(S.name)}</div><div class="label">On this phone · FreakO account coming soon</div></div></div>
   <div class="paperwrap"><div class="stats">${youStats(all, watched)}</div></div>
-  <div class="banner"><h3>Your taste</h3><p>What the Ice Engine knows about you, and everything you've tuned.</p><a class="btn white sm" href="#/taste">Open</a></div>
-  <section class="shelf"><div class="section-title"><div>Your verdicts</div></div><div class="glow-row">${VERDICTS.map((v, i) => `<div class="glow ${i === 3 ? "" : "gray"}" style="flex-basis:132px;height:160px">${blob(["drop", "wave", "peak", "crown"][i], i === 3 ? "red" : "gray")}<div class="gt">${esc(v.n)}</div><div><div style="font-size:30px;font-weight:300;line-height:1">${vc[i]}</div><div class="gb">${esc(v.d)}</div></div></div>`).join("")}</div></section>
+  ${glowBanner({ t: "Your taste", s: ENG.quiz ? dnaLine() : "What the Ice Engine knows about you, and everything you've tuned.", btn: "Open", href: "#/taste", steam: 2 })}
+  <section class="shelf"><div class="section-title"><div>Your verdicts</div></div><div class="glow-row">${VERDICTS.map((v, i) => `<div class="glow vcount ${i >= 2 ? "" : "gray"}" style="flex-basis:132px;height:164px"><span class="vcup">${cupGlow(i, i < 2)}</span><div class="gt">${esc(v.n)}</div><div><div style="font-size:30px;font-weight:300;line-height:1">${vc[i]}</div><div class="gb">${esc(v.d)}</div></div></div>`).join("")}</div></section>
   <div class="card"><h2>Appearance</h2><div class="seg" id="theme">${[["system", "System"], ["dark", "Dark"], ["light", "Light"]].map(([k, n]) => `<button data-k="${k}" aria-pressed="${S.theme === k}">${n}</button>`).join("")}</div><p class="attrib">System follows your phone's dark or light setting.</p></div>
-  <div class="card"><h2>Data keys</h2>
+  <details class="card fold"><summary><h2>Data keys <small>TMDB, OMDb, proxy</small></h2></summary>
     <label class="lbl">TMDB API key or read access token</label><input class="input" id="k-tmdb" autocomplete="off" spellcheck="false" placeholder="Required">
     <label class="lbl" style="margin-top:12px">OMDb API key</label><input class="input" id="k-omdb" autocomplete="off" spellcheck="false" placeholder="For IMDb, Rotten Tomatoes, Metacritic">
     <label class="lbl" style="margin-top:12px">TMDB proxy address (optional)</label><input class="input" id="k-proxy" autocomplete="off" spellcheck="false" placeholder="Only if your network blocks TMDB" value="${esc(S.proxy)}">
-    <button class="btn white block" style="margin-top:14px" data-act="save-keys">Save keys</button><p class="attrib">Keys stay on this phone.</p></div>
+    <button class="btn white block" style="margin-top:14px" data-act="save-keys">Save keys</button><p class="attrib">Keys stay on this phone.</p></details>
   <div class="card"><h2>Name</h2><div style="display:flex;gap:8px"><input class="input" id="nm" value="${esc(S.name)}"><button class="btn ghost" data-act="save-name">Save</button></div></div>
   <div class="card" style="padding:4px 18px"><button class="lrow" data-act="export"><div class="tx"><b>Export backup</b><span>Save your list, verdicts and lists as a file</span></div><span class="end">${I.dl}</span></button>
     <label class="lrow" style="cursor:pointer"><div class="tx"><b>Restore backup</b><span>Load a file you exported</span></div><span class="end">${I.chev}</span><input type="file" accept="application/json" id="restore" class="sr"></label>
     <button class="lrow" data-act="reimport"><div class="tx"><b>Import Keep list again</b><span>${S.imp.done ? `Last run: ${S.imp.ok || 0} added, ${S.imp.review || 0} to review` : "Not imported yet"}</span></div><span class="end">${I.chev}</span></button>
     <a class="lrow" href="#/review"><div class="tx"><b>Needs your pick</b><span>${S.review.length} from the import</span></div><span class="end">${I.chev}</span></a></div>
-  <div class="card"><h2>Reports & requests <small>Sent once accounts go live</small></h2>${reqs.map(x => `<div class="lrow"><div class="tx"><b>${esc(x.b)}</b><span>${esc(x.a)}${x.c ? " · " + esc(x.c) : ""}</span></div></div>`).join("") || `<p class="label">Nothing yet.</p>`}</div>
-  <div style="text-align:center;padding:10px 0 0">${WM()}<p class="attrib">by The FreakO · draft 4<br>This product uses the TMDB API but is not endorsed or certified by TMDB. Streaming data by JustWatch. Ratings via OMDb.</p></div>
+  <details class="card fold"><summary><h2>Reports & requests <small>${S.reports.length + S.requests.length || "None yet"}</small></h2></summary>${reqs.map(x => `<div class="lrow"><div class="tx"><b>${esc(x.b)}</b><span>${esc(x.a)}${x.c ? " · " + esc(x.c) : ""}</span></div></div>`).join("") || `<p class="label">Nothing yet.</p>`}</details>
+  <div style="text-align:center;padding:10px 0 0">${WM()}<p class="attrib">by The FreakO · draft 9<br>This product uses the TMDB API but is not endorsed or certified by TMDB. Streaming data by JustWatch. Ratings via OMDb.</p></div>
   </div></div>${tabbar("more")}`;
   bindSetup(app);
   $$("#theme button").forEach(b => b.onclick = () => { S.theme = b.dataset.k; store.set("theme", S.theme); applyTheme(); $$("#theme button").forEach(x => x.setAttribute("aria-pressed", x === b)); });
