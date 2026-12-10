@@ -638,6 +638,30 @@ label.lbl { display: block; font-size: 13px; font-weight: 500; color: var(--mute
 .rep-cmp i.v3 { background: linear-gradient(90deg, var(--accent) var(--w), color-mix(in srgb, currentColor 12%, transparent) var(--w)); }
 .rep-cmp b { text-align: right; font-weight: 400; color: var(--ink); font-size: 14px; }
 
+/* ---------- Ice Engine v4: quiz + DNA ---------- */
+.qz-prog { display: flex; gap: 6px; margin: 0 2px 16px; }
+.qz-prog i { flex: 1; height: 3px; border-radius: 3px; background: var(--line); }
+.qz-prog i.done { background: var(--muted-2); } .qz-prog i.on { background: var(--accent); }
+.qz-nav { display: flex; gap: 10px; margin-top: 18px; }
+.qz-nav .btn { flex: 1; justify-content: center; }
+.qz-nav .btn[disabled] { opacity: .4; }
+.qz-rank { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.qz-opt { display: flex; align-items: center; gap: 10px; padding: 14px; border-radius: 18px; background: var(--surface-2); border: 1px solid transparent; color: var(--ink); font: inherit; font-size: 14.5px; text-align: left; transition: background .15s, border-color .15s; }
+.qz-opt b { width: 24px; height: 24px; flex-shrink: 0; border-radius: 50%; display: grid; place-items: center; font-size: 12.5px; font-weight: 600; border: 1px dashed var(--line); }
+.qz-opt.on { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, var(--surface-2)); }
+.qz-opt.on b { background: var(--accent); border: 0; color: #fff; }
+.duel-c.sk { min-height: 300px; background: var(--surface-2); animation: shimmer 1.2s ease-in-out infinite alternate; }
+@keyframes shimmer { to { opacity: .55; } }
+.dna { display: grid; gap: 14px; }
+.dna-row { display: grid; grid-template-columns: 82px 1fr 82px; align-items: center; gap: 10px; font-size: 13px; color: var(--muted); }
+.dna-row span:last-child { text-align: right; }
+.dna-row span.on { color: var(--ink); font-weight: 500; }
+.dna-bar { position: relative; height: 4px; border-radius: 4px; background: color-mix(in srgb, currentColor 16%, transparent); }
+.dna-bar::after { content: ""; position: absolute; left: 50%; top: -3px; bottom: -3px; width: 1px; background: currentColor; opacity: .35; }
+.dna-bar i { position: absolute; top: 50%; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 10px color-mix(in srgb, var(--accent) 60%, transparent); }
+.dna-use p { font-size: 14.5px; line-height: 1.5; margin: 0 0 10px; }
+.dna-card { display: block; text-decoration: none; color: inherit; }
+
 </style>
 </head>
 <body>
@@ -974,11 +998,11 @@ async function genres() {
 }
 let PROV = store.get("providers", null);
 async function providerIds() {
-  if (PROV && Date.now() - PROV.t < 7 * 864e5) return PROV.ids;
+  if (PROV && Date.now() - PROV.t < 7 * 864e5 && "sony" in PROV.ids) return PROV.ids;
   const [m, t] = await Promise.all([tmdb("/watch/providers/movie", { watch_region: REGION }), tmdb("/watch/providers/tv", { watch_region: REGION })]);
   const all = [...m.results, ...t.results];
   const find = re => { const p = all.find(x => re.test(x.provider_name)); return p ? p.provider_id : null; };
-  const ids = { netflix: find(/^Netflix$/i), prime: find(/^Amazon Prime Video$/i) || find(/Prime Video/i), mubi: find(/^MUBI$/i), apple: find(/^Apple TV(\+| Plus)?$/i), crunchy: find(/^Crunchyroll$/i), hotstar: find(/Hotstar/i) };
+  const ids = { netflix: find(/^Netflix$/i), prime: find(/^Amazon Prime Video$/i) || find(/Prime Video/i), mubi: find(/^MUBI$/i), apple: find(/^Apple TV(\+| Plus)?$/i), crunchy: find(/^Crunchyroll$/i), hotstar: find(/Hotstar/i), sony: find(/Sony ?LIV/i), zee: find(/^Zee ?5$/i) };
   PROV = { t: Date.now(), ids }; store.set("providers", PROV); return ids;
 }
 const kwCache = store.get("kw", {});
@@ -1147,7 +1171,7 @@ async function route() {
   closeSheet();
   const [, view, a, b, c] = h.split("/");
   const app = $("#app");
-  const views = { home: vHome, search: vSearch, upcoming: vUpcoming, library: vLibrary, more: vMore, title: x => vTitle(x, a, b), collection: x => vCollection(x, a), person: x => vPerson(x, a), shelf: x => vShelf(x), review: vReview, list: x => vList(x, a), taste: vTaste, bubbles: vBubbles, duel: vDuel };
+  const views = { home: vHome, search: vSearch, upcoming: vUpcoming, library: vLibrary, more: vMore, title: x => vTitle(x, a, b), collection: x => vCollection(x, a), person: x => vPerson(x, a), shelf: x => vShelf(x), review: vReview, list: x => vList(x, a), taste: vTaste, bubbles: vBubbles, duel: vDuel, quiz: vQuiz, dna: vDNA };
   const fn = views[view] || vHome;
   app.innerHTML = "";
   await fn(app);
@@ -1433,7 +1457,7 @@ async function vHome(app) {
   <div class="ticker" id="ticker" aria-label="Coming soon"><div class="tk-track"></div></div>
   <div class="screen">
     ${importBanner()}
-    ${ENG.bub === null && S.keys.tmdb ? `<a class="banner taste-banner" href="#/bubbles"><b class="tb-t">Tune your taste in 20 seconds</b><span class="tb-s">Pick the genres you love, so For You gets it right from day one.</span><span class="tb-cup">${ESPRESSO_CUP}</span></a>` : ""}
+    ${!ENG.quiz && !store.get("quizSkip", false) && S.keys.tmdb ? `<a class="banner taste-banner" href="#/quiz"><b class="tb-t">Take the taste quiz</b><span class="tb-s">Two minutes: your services, film cultures, eras and a few “this or that” picks. The Ice Engine builds your cinema DNA from it.</span><span class="tb-cup">${ESPRESSO_CUP}</span></a>` : ""}
     <section class="shelf"><div class="section-title"><div>Pick a vibe<small>Tell Espresso how you feel tonight.</small></div></div>
       <div class="glow-row">${VIBES.map((v, i) => `<a class="glow ${i % 2 ? "gray" : ""}" href="#/shelf/${v.k}">${blob(v.shape, i % 2 ? "gray" : "red")}<span class="chev">${I.chev}</span><div><div class="gt">${esc(v.t)}</div></div><div class="gb">${esc(v.s)}</div></a>`).join("")}</div></section>
     ${HOME_SHELVES.map(s => shelfHTML(s.k, s.t, s.sub, s.noMore ? s.more || "" : `#/shelf/${s.k}`, s.ratio, true)).join("")}
@@ -2603,7 +2627,8 @@ async function vTaste(app) {
     <section class="panel inset taste-hero"><div class="kicker">Ice Engine</div><h1>Your taste</h1>
       <p>Built from ${P.n} title${P.n === 1 ? "" : "s"} on your list${Object.keys(ENG.bub || {}).length ? " and the genres you picked" : ""}. Your verdicts count most: Double Shot pulls hardest, Cold pushes away.</p>
       ${pct < 100 ? `<div class="tprog"><i style="width:${pct}%"></i></div><p class="attrib" id="fprog">Reading cast, directors and themes: ${pct}%</p>` : ""}
-      <div class="t-actions" style="margin:14px 0 0"><a class="btn white" href="#/bubbles">Edit genres</a><a class="btn ghost" href="#/duel">Duels</a></div></section>
+      <div class="t-actions" style="margin:14px 0 0"><a class="btn white" href="#/quiz">${ENG.quiz ? "Retake quiz" : "Take the quiz"}</a><a class="btn ghost" href="#/duel">Duels</a></div></section>
+    ${ENG.quiz ? `<a class="card dna-card" href="#/dna"><h2>Your cinema DNA <small>From the taste quiz</small></h2>${dnaHTML()}<p class="label" style="margin-top:10px">${esc(dnaLine())}</p></a>` : ""}
     ${(() => { const tr = distinctTraits(); return tr.length ? `<div class="card"><h2>What makes your taste yours <small>Over-represented on your list vs all films</small></h2><div class="chips wrap">${tr.map(x => x.t === "d" ? `<a class="chip" href="#/person/${x.id}">${esc(x.label)}</a>` : x.t === "k" ? `<a class="chip" href="#/shelf/kw-${x.id}-${encodeURIComponent(x.label)}">${esc(x.label)}</a>` : `<span class="chip">${esc(x.label)}</span>`).join("")}</div></div>` : ""; })()}
     <div class="card" id="eng-report"><h2>Engine report <small>Tested on your own list</small></h2><p class="label">Hides a quarter of your list, then checks whether the Ice Engine can pick those titles out from everything else. Run it any time to see how sharp it is.</p><button class="btn white" data-act="run-report" style="margin-top:12px">Run the check</button></div>
     ${P.top("g").length ? `<div class="card"><h2>Genres you lean into</h2><div class="tbars">${P.top("g", 7).map(bar).join("")}</div>${P.top("g", 4, false).length ? `<h2 style="margin-top:18px">Not for you</h2><div class="tbars neg">${P.top("g", 4, false).map(bar).join("")}</div>` : ""}</div>` : ""}
@@ -2784,7 +2809,7 @@ let MM = null, MMver = "";
 const DEFAULT_BETA = [-2.2, 9];
 const QUALITY_W = 0.45, NOVELTY_W = 0.08;
 function phi(cos) { return [1, cos]; }
-const extras = it => QUALITY_W * Math.max(-2.5, Math.min(2.5, qualityZ(it))) + NOVELTY_W * (it.pop ? novelty(it) : 0);
+let extras = it => QUALITY_W * Math.max(-2.5, Math.min(2.5, qualityZ(it))) + NOVELTY_W * (it.pop ? novelty(it) : 0);
 function trainMatch() {
   const U = userVector();
   const ver = UVver + "|" + Object.keys(ENG.feat).length;
@@ -2930,6 +2955,251 @@ function engineReport() {
   const M = trainMatch();
   return { ready: true, posN: posKeys.length, negN: negKeys.length, auc1: mean(r1), auc3: mean(r3), hit5: mean(hits), M };
 }
+
+// =============================================================
+// ICE ENGINE v4: the Taste Quiz and your Cinema DNA
+// Five short steps (genres, streaming services ranked, film cultures, eras ranked, "this or that")
+// become three things the engine uses everywhere:
+//  1. a prior taste vector (tokens) blended into your feature-map vector,
+//  2. five DNA axes that tune the maths (Mainstream-Arthouse, Audience-Critics, Films-Series,
+//     Light-Dark, New-Classic),
+//  3. new retrieval sources (your top service, film culture and era) with reasons you can read.
+// "This or that" picks are Bradley-Terry updates on real films, the same maths as Duels.
+// =============================================================
+const QZ_OTT = [
+  { k: "Netflix", p: "netflix", ax: { main: .7 }, tok: {} },
+  { k: "Prime Video", p: "prime", ax: { main: .5 }, tok: { "g:Action": .3, "c:IN": .2 } },
+  { k: "JioHotstar", p: "hotstar", ax: { main: .4, tv: .3 }, tok: { "c:IN": .2, "g:Drama": .2 } },
+  { k: "HBO / Max", p: "hotstar", ax: { tv: .9, crit: .6, art: .2, dark: .4 }, tok: { "g:Drama": .4, "g:Crime": .35, "c:US": .2 } },
+  { k: "Apple TV+", p: "apple", ax: { tv: .5, crit: .4 }, tok: { "g:Sci-Fi": .3, "g:Drama": .2 } },
+  { k: "MUBI", p: "mubi", ax: { art: 1, crit: .8, old: .3 }, tok: { "c:FR": .3, "l:fr": .25, "c:IR": .2, "g:Drama": .3 } },
+  { k: "Crunchyroll", p: "crunchy", ax: { tv: .4 }, tok: { "g:Animation": .7, "l:ja": .8, "c:JP": .4 } },
+  { k: "SonyLIV", p: "sony", ax: { tv: .3 }, tok: { "c:IN": .4, "l:hi": .3 } },
+  { k: "ZEE5", p: "zee", ax: {}, tok: { "c:IN": .4, "l:hi": .3 } },
+  { k: "Disney+", p: "hotstar", ax: { main: .7, dark: -.4 }, tok: { "g:Animation": .3, "g:Family": .35, "g:Adventure": .3 } }
+];
+const QZ_CULT = [
+  { k: "Hollywood", tok: { "c:US": 1, "l:en": .6 }, ax: { main: .3 } },
+  { k: "Bollywood", tok: { "c:IN": .8, "l:hi": 1 }, ax: { main: .2 } },
+  { k: "Malayalam", tok: { "l:ml": 1, "c:IN": .3 }, ax: { art: .2 } },
+  { k: "Tamil", tok: { "l:ta": 1, "c:IN": .3 } },
+  { k: "Telugu", tok: { "l:te": 1, "c:IN": .3 }, ax: { main: .2 } },
+  { k: "Korean", tok: { "l:ko": 1, "c:KR": .8 }, ax: { dark: .2 } },
+  { k: "Japanese", tok: { "l:ja": 1, "c:JP": .8 } },
+  { k: "French", tok: { "l:fr": 1, "c:FR": .8 }, ax: { art: .4 } },
+  { k: "British", tok: { "c:GB": 1 } },
+  { k: "Spanish & Latin", tok: { "l:es": 1 } },
+  { k: "Iranian", tok: { "l:fa": 1, "c:IR": .8 }, ax: { art: .6 } },
+  { k: "Italian", tok: { "l:it": 1, "c:IT": .8 }, ax: { old: .2 } },
+  { k: "Chinese & HK", tok: { "l:zh": .7, "l:cn": .7, "c:HK": .6, "c:CN": .5 } },
+  { k: "Scandinavian", tok: { "l:sv": .6, "l:da": .6, "l:no": .6 }, ax: { dark: .3, art: .2 } },
+  { k: "German", tok: { "l:de": 1, "c:DE": .8 } },
+  { k: "Turkish", tok: { "l:tr": 1 } }
+];
+const QZ_ERA = [1950, 1960, 1970, 1980, 1990, 2000, 2010, 2020];
+// "this or that": each side nudges the DNA axes; both films are fetched and compared as vectors
+const QZ_PAIRS = [
+  { a: ["Avengers: Endgame", 2019, "movie"], b: ["Parasite", 2019, "movie"], ax: { main: 1, art: -1, crit: -.5 } },
+  { a: ["Inception", 2010, "movie"], b: ["In the Mood for Love", 2000, "movie"], ax: { main: .6, art: -1, crit: -.4 } },
+  { a: ["3 Idiots", 2009, "movie"], b: ["Gangs of Wasseypur", 2012, "movie"], ax: { dark: -1, main: .4 } },
+  { a: ["Toy Story", 1995, "movie"], b: ["Spirited Away", 2001, "movie"], ax: { main: .4, art: -.3 } },
+  { a: ["The Godfather", 1972, "movie"], b: ["John Wick", 2014, "movie"], ax: { old: 1, crit: .6, main: -.4 } },
+  { a: ["Breaking Bad", 2008, "tv"], b: ["Interstellar", 2014, "movie"], ax: { tv: 1 } },
+  { a: ["La La Land", 2016, "movie"], b: ["Mad Max: Fury Road", 2015, "movie"], ax: { dark: -.6 } },
+  { a: ["Knives Out", 2019, "movie"], b: ["Oldboy", 2003, "movie"], ax: { dark: -1, main: .4 } },
+  { a: ["Amélie", 2001, "movie"], b: ["Fight Club", 1999, "movie"], ax: { dark: -1 } },
+  { a: ["The Conjuring", 2013, "movie"], b: ["Hereditary", 2018, "movie"], ax: { main: .7, art: -.5, crit: -.4 } }
+];
+const DNA_AXES = [
+  { k: "art", l: ["Mainstream", "Arthouse"] }, { k: "crit", l: ["Audience", "Critics"] }, { k: "tv", l: ["Films", "Series"] },
+  { k: "dark", l: ["Light", "Dark"] }, { k: "old", l: ["New", "Classic"] }
+];
+ENG.quiz = store.get("quiz", null);
+const BORDA = [1, .7, .5, .36, .26, .18];
+function quizTokens() {
+  const Q = ENG.quiz; if (!Q) return {};
+  const t = {}, add = (k, w) => t[k] = (t[k] || 0) + w;
+  (Q.ott || []).forEach((name, i) => { const o = QZ_OTT.find(x => x.k === name); if (o) for (const k in o.tok) add(k, o.tok[k] * BORDA[i] * .5); });
+  Object.entries(Q.cult || {}).forEach(([name, st]) => { const c = QZ_CULT.find(x => x.k === name); const m = { 1: .45, 2: .9, "-1": -.8 }[st]; if (c && m) for (const k in c.tok) add(k, c.tok[k] * m); });
+  (Q.eras || []).forEach((y, i) => add("y:" + y, BORDA[i] * .8));
+  // the DNA's light/dark axis also tilts genres
+  const dk = (Q.axes || {}).dark || 0;
+  if (Math.abs(dk) > .15) { ["Thriller", "Horror", "Crime", "Mystery"].forEach(g => add("g:" + g, .35 * dk)); ["Comedy", "Family", "Romance", "Animation"].forEach(g => add("g:" + g, -.25 * dk)); }
+  return t;
+}
+function computeAxes(Q) {
+  const ax = { main: 0, art: 0, crit: 0, tv: 0, dark: 0, old: 0 }, n = { ...ax };
+  const add = (o, w) => { for (const k in o) { ax[k] += o[k] * w; n[k] += Math.abs(w); } };
+  (Q.ott || []).forEach((name, i) => { const o = QZ_OTT.find(x => x.k === name); if (o) add(o.ax, BORDA[i]); });
+  Object.entries(Q.cult || {}).forEach(([name, st]) => { const c = QZ_CULT.find(x => x.k === name); if (c && c.ax && st > 0) add(c.ax, st === 2 ? .8 : .4); });
+  if ((Q.eras || []).length) { const mean = Q.eras.slice(0, 3).reduce((a, y, i) => a + y * BORDA[i], 0) / Q.eras.slice(0, 3).reduce((a, _, i) => a + BORDA[i], 0); add({ old: Math.max(-1, Math.min(1, (2008 - mean) / 25)) }, 1); }
+  (Q.picks || []).forEach(p => { const pr = QZ_PAIRS[p.i]; if (pr) add(pr.ax, p.c === "a" ? 1 : -1); });
+  // "main" and "art" are one axis seen from both ends
+  const art = Math.tanh((ax.art - ax.main) / Math.max(1, (n.art + n.main) * .5));
+  const f = k => Math.tanh(ax[k] / Math.max(1, n[k] * .6));
+  return { art, crit: f("crit"), tv: f("tv"), dark: f("dark"), old: f("old") };
+}
+const dnaAx = k => ((ENG.quiz || {}).axes || {})[k] || 0;
+
+// ---------- hooks into the engine ----------
+// 1. prior tokens join the taste vector (rare tokens count more, like everything else)
+const _userVector = userVector;
+userVector = function (exclude) {
+  const U = _userVector(exclude);
+  if (!ENG.quiz || U._q) return U;
+  const qt = quizTokens(), I = idf(); let changed = false;
+  for (const k in qt) { U.raw[k] = (U.raw[k] || 0) + qt[k] * Math.pow(I.get(k), IDF_POW) / 6; changed = true; }
+  if (changed) { U.n = norm2(U.raw); }
+  U._q = true;
+  return U;
+};
+// 2. the arthouse axis tunes novelty; the series axis tilts films vs shows
+const _extras = extras;
+extras = function (it) {
+  const art = dnaAx("art"), tv = dnaAx("tv");
+  let e = _extras(it);
+  if (it.pop) e += 0.3 * Math.max(0, art) * novelty(it) - 0.15 * Math.max(0, -art) * novelty(it);
+  if (it.type) e += 0.35 * tv * (it.type === "tv" ? 1 : -1);
+  return e;
+};
+// 3. critics vs audience shapes the "for you" cup before your own verdicts are enough to learn from
+const _personalVerdict = personalVerdict;
+personalVerdict = function (z) {
+  const pv = _personalVerdict(z); if (pv) return pv;
+  const c = dnaAx("crit"); if (!ENG.quiz || Math.abs(c) < .25) return null;
+  const w = { imdb: 1 - .6 * c, tmdb: .6 * (1 - .6 * c), mc: .9 * (1 + .6 * c), rt: .6 * (1 + .6 * c) };
+  const ks = SRC_KEYS.filter(k => z[k] != null); if (!ks.length) return null;
+  const Z = ks.reduce((a, k) => a + w[k] * z[k], 0) / ks.reduce((a, k) => a + w[k], 0), p = Phi(Z) * 100;
+  return { level: p >= 85 ? 3 : p >= 55 ? 2 : p >= 28 ? 1 : 0, yhat: Z, quiz: true };
+};
+// 4. new places to look: your top service, culture and era
+const _candidates = candidates;
+candidates = async function () {
+  const C = await _candidates();
+  const Q = ENG.quiz; if (!Q || C._q) return C;
+  const extra = [], jobs = [], t = todayISO();
+  const put = (list, why, src, tag) => list.forEach((it, i) => { if (it.poster && !C.list.some(x => keyOf(x) === keyOf(it))) extra.push({ ...it, why, src: src * (1 - i / 40), tag, tags: [tag], hits: 1 }); });
+  const topOtt = (Q.ott || [])[0] && QZ_OTT.find(x => x.k === Q.ott[0]);
+  if (topOtt) jobs.push(providerIds().then(ids => { const pid = ids[topOtt.p]; if (!pid) return; return discoverBoth({ with_watch_providers: pid, watch_region: REGION, sort_by: "vote_average.desc", "vote_count.gte": 150 }).then(l => put(l, `Top on ${topOtt.k} for you`, .6, "ott")); }).catch(() => {}));
+  const loved = Object.entries(Q.cult || {}).filter(([, s]) => s === 2).map(([k]) => QZ_CULT.find(c => c.k === k)).filter(Boolean);
+  const cult = loved[0] || Object.entries(Q.cult || {}).filter(([, s]) => s === 1).map(([k]) => QZ_CULT.find(c => c.k === k)).filter(Boolean)[0];
+  if (cult) { const lang = Object.keys(cult.tok).find(k => k.startsWith("l:")); if (lang) jobs.push(discoverBoth({ with_original_language: lang.slice(2), sort_by: "vote_average.desc", "vote_count.gte": 120 }).then(l => put(l, `${cult.k} cinema for you`, .55, "cult")).catch(() => {})); }
+  const era = (Q.eras || [])[0];
+  if (era) jobs.push(tmdb("/discover/movie", { "primary_release_date.gte": `${era}-01-01`, "primary_release_date.lte": `${era + 9}-12-31`, sort_by: "vote_average.desc", "vote_count.gte": 800 }).then(r => put(items(r, "movie"), `From your era: the ${String(era).slice(2)}s`, .45, "era")).catch(() => {}));
+  // arthouse lovers get hidden gems: high rated, little known
+  if (dnaAx("art") > .3) jobs.push(tmdb("/discover/movie", { sort_by: "vote_average.desc", "vote_count.gte": 60, "vote_count.lte": 1200, "vote_average.gte": 7.4, "primary_release_date.lte": t }).then(r => put(items(r, "movie"), "A hidden gem for you", .5, "gem")).catch(() => {}));
+  await Promise.all(jobs);
+  C.list = C.list.concat(extra); C._q = true;
+  return C;
+};
+
+// ---------- the quiz ----------
+async function vQuiz(app) {
+  document.title = "Taste quiz · Espresso";
+  const prev = ENG.quiz || {};
+  const Q = { bub: { ...(ENG.bub || {}) }, ott: [...(prev.ott || [])], cult: { ...(prev.cult || {}) }, eras: [...(prev.eras || [])], picks: [] };
+  const steps = ["genres", "ott", "cult", "eras", "pairs"];
+  let st = 0, pi = 0;
+  const pairs = QZ_PAIRS.map((p, i) => ({ ...p, i })).sort(() => Math.random() - .5).slice(0, 8);
+  const head = (h, sub) => `<div class="qz-prog">${steps.map((_, i) => `<i class="${i < st ? "done" : i === st ? "on" : ""}"></i>`).join("")}</div><h2 class="bb-h">${h}</h2><p class="bb-sub">${sub}</p>`;
+  const shell = (inner, foot) => `<div class="page">${topbar("", { back: true })}<div class="screen" style="padding-top:calc(70px + env(safe-area-inset-top))">${inner}${foot || ""}</div></div>${tabbar("more")}`;
+  const nav = (canNext = true) => `<div class="qz-nav"><button class="btn ghost" id="qz-back">${st ? "Back" : "Not now"}</button><button class="btn white" id="qz-next" ${canNext ? "" : "disabled"}>${st === steps.length - 1 ? "See my DNA" : "Next"}</button></div>`;
+  const bindNav = () => { $("#qz-back").onclick = () => { if (st) { st--; draw(); } else { store.set("quizSkip", true); history.back(); } }; const n = $("#qz-next"); if (n) n.onclick = () => { st++; st >= steps.length ? finish() : draw(); }; };
+  const holdTap = (el, onTap, onHold) => {
+    let t = null, long = false;
+    const start = () => { long = false; t = setTimeout(() => { long = true; navigator.vibrate && navigator.vibrate(12); onHold(); }, 450); };
+    const stop = () => clearTimeout(t);
+    el.addEventListener("touchstart", start, { passive: true }); el.addEventListener("touchend", stop); el.addEventListener("touchmove", stop, { passive: true });
+    el.addEventListener("mousedown", start); el.addEventListener("mouseup", stop); el.addEventListener("mouseleave", stop);
+    el.addEventListener("contextmenu", e => e.preventDefault());
+    el.onclick = () => { if (long) { long = false; return; } onTap(); };
+  };
+  const bubbleStep = (title, sub, list, state) => {
+    app.innerHTML = shell(head(title, sub) + `<div class="bubbles">${list.map((b, i) => `<button class="bub" data-b="${esc(b.k)}" style="--d:${(i % 5) * .04}s"><span>${esc(b.k)}</span></button>`).join("")}</div><div class="bb-legend"><span><i class="l1"></i>Like</span><span><i class="l2"></i>Love</span><span><i class="l3"></i>Not for me</span></div>`, nav());
+    const paint = () => $$(".bub", app).forEach(b => b.dataset.s = state[b.dataset.b] || 0);
+    paint();
+    $$(".bub", app).forEach(b => holdTap(b, () => { const s = state[b.dataset.b] || 0; state[b.dataset.b] = s === -1 ? 1 : s === 2 ? 0 : s + 1; paint(); }, () => { state[b.dataset.b] = state[b.dataset.b] === -1 ? 0 : -1; paint(); }));
+    bindNav();
+  };
+  const rankStep = (title, sub, list, label, arr, max) => {
+    app.innerHTML = shell(head(title, sub) + `<div class="qz-rank">${list.map(x => { const r = arr.indexOf(x); return `<button class="qz-opt ${r >= 0 ? "on" : ""}" data-v="${esc(String(x))}">${r >= 0 ? `<b>${r + 1}</b>` : "<b></b>"}<span>${esc(label(x))}</span></button>`; }).join("")}</div>${arr.length ? `<button class="link-btn" id="qz-clear" style="margin:10px 2px 0">Clear order</button>` : ""}`, nav(arr.length > 0));
+    $$(".qz-opt", app).forEach(b => b.onclick = () => { const v = typeof list[0] === "number" ? +b.dataset.v : b.dataset.v; const i = arr.indexOf(v); if (i >= 0) arr.splice(i, 1); else if (arr.length < max) arr.push(v); draw(); });
+    const c = $("#qz-clear"); if (c) c.onclick = () => { arr.length = 0; draw(); };
+    bindNav();
+  };
+  const pairStep = async () => {
+    const p = pairs[pi];
+    if (!p) { st++; return finish(); }
+    app.innerHTML = shell(head("This or that?", `Go with your gut: which one would you put on tonight? ${pi + 1} of ${pairs.length}`) + `<div class="duel" id="qz-duel"><div class="duel-c sk"></div><div class="duel-c sk"></div></div><button class="btn ghost block" id="qz-skip">Skip this one</button>`, `<div class="qz-nav"><button class="btn ghost" id="qz-back">Back</button></div>`);
+    $("#qz-back").onclick = () => { if (pi) { pi--; Q.picks.pop(); pairStep(); } else { st--; draw(); } };
+    $("#qz-skip").onclick = () => { pi++; pairStep(); };
+    const find = async ([title, year, type]) => { try { const r = await tmdb(`/search/${type}`, type === "tv" ? { query: title, first_air_date_year: year } : { query: title, year }); const x = (r.results || [])[0]; return x ? norm(x, type) : null; } catch (e) { return null; } };
+    const [A, B] = await Promise.all([find(p.a), find(p.b)]);
+    if (pairs[pi] !== p || !$("#qz-duel")) return;
+    const side = (x, raw, c) => `<button class="duel-c" data-c="${c}"><div class="poster">${x && x.poster ? imgTag(IMG(x.poster, "w342"), raw[0]) : `<div class="no-img">${esc(raw[0])}</div>`}</div><b>${esc(x ? x.title : raw[0])}</b><span>${raw[1]} · ${raw[2] === "tv" ? "Series" : "Film"}</span></button>`;
+    $("#qz-duel").innerHTML = side(A, p.a, "a") + side(B, p.b, "b");
+    $$("#qz-duel .duel-c").forEach(b => b.onclick = async () => {
+      const c = b.dataset.c; b.classList.add("win"); Q.picks.push({ i: p.i, c });
+      // learn from the actual films: fetch their features, then a Bradley-Terry update like Duels
+      const w = c === "a" ? A : B, l = c === "a" ? B : A;
+      if (w && l) fetchFeats([w, l], 2).then(() => { const fw = ENG.feat[keyOf(w)], fl = ENG.feat[keyOf(l)]; if (fw && fl) duelUpdate(vecOf(fw, keyOf(w)), vecOf(fl, keyOf(l))); }).catch(() => {});
+      setTimeout(() => { pi++; pairStep(); }, 260);
+    });
+  };
+  const draw = () => {
+    const s = steps[st];
+    if (s === "genres") bubbleStep("What do you love watching?", "Tap once to like, twice to love. Hold for “not for me”.", BUBBLES, Q.bub);
+    else if (s === "ott") rankStep("Rank your streaming services", "Tap them in order, your favourite first. Pick up to five. What you watch on says a lot.", QZ_OTT.map(o => o.k), x => x, Q.ott, 5);
+    else if (s === "cult") bubbleStep("Whose cinema do you love?", "Film cultures, not just languages. Tap to like, twice to love, hold to skip.", QZ_CULT, Q.cult);
+    else if (s === "eras") rankStep("Your favourite eras", "Tap up to three decades, your favourite first.", QZ_ERA, y => `${String(y).slice(2)}s${y < 2000 ? "" : ""}`.replace(/^(\d)/, "’$1"), Q.eras, 3);
+    else if (s === "pairs") pairStep();
+  };
+  const finish = () => {
+    Object.keys(Q.bub).forEach(k => !Q.bub[k] && delete Q.bub[k]);
+    Object.keys(Q.cult).forEach(k => !Q.cult[k] && delete Q.cult[k]);
+    ENG.bub = Q.bub; saveEng.bub();
+    const saved = { ott: Q.ott, cult: Q.cult, eras: Q.eras, picks: Q.picks, at: Date.now() };
+    saved.axes = computeAxes(saved);
+    ENG.quiz = saved; store.set("quiz", saved); store.set("cands", null); CANDS = null; UV = null; MM = null; ENG.ver++;
+    go("#/dna");
+  };
+  draw();
+}
+function dnaHTML(big) {
+  const Q = ENG.quiz; if (!Q || !Q.axes) return "";
+  return `<div class="dna">${DNA_AXES.map(a => { const v = Q.axes[a.k] || 0, pct = 50 + v * 50; return `<div class="dna-row"><span class="${v < -.12 ? "on" : ""}">${a.l[0]}</span><div class="dna-bar"><i style="left:${pct}%"></i></div><span class="${v > .12 ? "on" : ""}">${a.l[1]}</span></div>`; }).join("")}</div>`;
+}
+function dnaLine() {
+  const ax = (ENG.quiz || {}).axes; if (!ax) return "";
+  const bits = [];
+  if (ax.art > .3) bits.push("an arthouse heart"); else if (ax.art < -.3) bits.push("a love of big crowd-pleasers");
+  if (ax.dark > .3) bits.push("a pull toward the dark side"); else if (ax.dark < -.3) bits.push("a soft spot for warm, light stories");
+  if (ax.tv > .3) bits.push("a series binger"); else if (ax.tv < -.3) bits.push("a films-first viewer");
+  if (ax.crit > .3) bits.push("you side with critics"); else if (ax.crit < -.3) bits.push("you trust audiences over critics");
+  if (ax.old > .3) bits.push("classics over new releases"); else if (ax.old < -.3) bits.push("always on what's new");
+  return bits.length ? bits.join(", ").replace(/^./, c => c.toUpperCase()) + "." : "A balanced viewer: a little of everything.";
+}
+async function vDNA(app) {
+  document.title = "Your cinema DNA · Espresso";
+  const Q = ENG.quiz;
+  if (!Q) { go("#/quiz"); return; }
+  const cults = Object.entries(Q.cult || {}).filter(([, s]) => s > 0).sort((a, b) => b[1] - a[1]).map(([k]) => k);
+  app.innerHTML = `<div class="page">${topbar("", { back: true })}<div class="screen" style="padding-top:calc(70px + env(safe-area-inset-top))">
+    <section class="panel inset taste-hero"><div class="kicker">Ice Engine v4</div><h1>Your cinema DNA</h1><p>${esc(dnaLine())}</p></section>
+    <div class="card">${dnaHTML(true)}</div>
+    <div class="card"><h2>What the engine will do with it</h2>
+      <div class="dna-use">
+        ${Q.ott && Q.ott[0] ? `<p><b>${esc(Q.ott[0])}</b> is your first stop, so For You pulls its best titles${Q.ott[1] ? `, then ${esc(Q.ott.slice(1, 3).join(" and "))}` : ""}.</p>` : ""}
+        ${cults.length ? `<p>${esc(cults.slice(0, 3).join(", "))} cinema gets a stronger pull in every ranking.</p>` : ""}
+        ${Q.eras && Q.eras.length ? `<p>Films from the <b>${Q.eras.map(y => `${String(y).slice(2)}s`).join(", ")}</b> rank higher, in that order.</p>` : ""}
+        ${Q.axes.art > .3 ? `<p>Lesser-known titles get a boost, and you'll see hidden gems: highly rated, barely seen.</p>` : Q.axes.art < -.3 ? `<p>Popular, well-loved titles get priority over obscure ones.</p>` : ""}
+        ${Math.abs(Q.axes.crit) > .25 ? `<p>Your cup leans on ${Q.axes.crit > 0 ? "critics (Metacritic, Rotten Tomatoes)" : "audiences (IMDb, TMDB)"} until it has enough of your own verdicts to learn from.</p>` : ""}
+        ${Math.abs(Q.axes.tv) > .25 ? `<p>${Q.axes.tv > 0 ? "Series" : "Films"} get a little priority in For You.</p>` : ""}
+      </div></div>
+    <div class="qz-nav"><a class="btn ghost" href="#/quiz">Retake</a><a class="btn white" href="#/home">See my picks</a></div>
+  </div></div>${tabbar("more")}`;
+}
+
 function distinctTraits(n = 12) {
   const U = userVector();
   return Object.entries(U.raw).filter(([k, w]) => w > 0 && /^(g|k|d|l|c)/.test(k)).sort((a, b) => b[1] - a[1]).slice(0, n).map(([k]) => {
