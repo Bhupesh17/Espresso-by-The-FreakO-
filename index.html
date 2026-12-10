@@ -618,6 +618,26 @@ label.lbl { display: block; font-size: 13px; font-weight: 500; color: var(--mute
 .ew-you { margin: 14px 0 0; padding: 16px; }
 .ew-you p { font-size: 14px; line-height: 1.5; margin: 8px 0 0; }
 
+/* ---------- Ice Engine v3 ---------- */
+.ev-m { font-weight: 500; color: var(--card-ink, inherit); }
+.duel { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 6px 0 16px; }
+.duel-c { background: var(--surface); border: 1px solid var(--line); border-radius: 22px; padding: 10px 10px 14px; text-align: left; font: inherit; color: inherit; display: flex; flex-direction: column; gap: 4px; transition: transform .2s, border-color .2s, box-shadow .2s; }
+.duel-c .poster { position: relative; aspect-ratio: 2/3; border-radius: 14px; overflow: hidden; background: var(--surface-2); margin-bottom: 6px; }
+.duel-c .poster img { width: 100%; height: 100%; object-fit: cover; opacity: 1; }
+.duel-c b { font-size: 14.5px; font-weight: 500; line-height: 1.25; }
+.duel-c span { font-size: 12px; color: var(--muted); }
+.duel-c:active { transform: scale(.97); }
+.duel-c.win { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); transform: scale(1.03); }
+.rep { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 10px 0 14px; }
+.rep-k { background: var(--surface-2); border-radius: 18px; padding: 14px; }
+.rep-k b { display: block; font-size: 32px; font-weight: 300; letter-spacing: -0.02em; }
+.rep-k span { font-size: 12.5px; color: var(--muted); line-height: 1.35; display: block; margin-top: 2px; }
+.rep-cmp { display: grid; grid-template-columns: 1fr 44px; column-gap: 10px; row-gap: 4px; align-items: center; font-size: 12.5px; color: var(--muted); }
+.rep-cmp span { grid-column: 1 / -1; margin-top: 6px; }
+.rep-cmp i { height: 6px; border-radius: 6px; background: linear-gradient(90deg, var(--muted-2) var(--w), color-mix(in srgb, currentColor 12%, transparent) var(--w)); }
+.rep-cmp i.v3 { background: linear-gradient(90deg, var(--accent) var(--w), color-mix(in srgb, currentColor 12%, transparent) var(--w)); }
+.rep-cmp b { text-align: right; font-weight: 400; color: var(--ink); font-size: 14px; }
+
 </style>
 </head>
 <body>
@@ -1127,7 +1147,7 @@ async function route() {
   closeSheet();
   const [, view, a, b, c] = h.split("/");
   const app = $("#app");
-  const views = { home: vHome, search: vSearch, upcoming: vUpcoming, library: vLibrary, more: vMore, title: x => vTitle(x, a, b), collection: x => vCollection(x, a), person: x => vPerson(x, a), shelf: x => vShelf(x), review: vReview, list: x => vList(x, a), taste: vTaste, bubbles: vBubbles };
+  const views = { home: vHome, search: vSearch, upcoming: vUpcoming, library: vLibrary, more: vMore, title: x => vTitle(x, a, b), collection: x => vCollection(x, a), person: x => vPerson(x, a), shelf: x => vShelf(x), review: vReview, list: x => vList(x, a), taste: vTaste, bubbles: vBubbles, duel: vDuel };
   const fn = views[view] || vHome;
   app.innerHTML = "";
   await fn(app);
@@ -1524,7 +1544,7 @@ async function vTitle(app, type, id) {
     d = await tmdb(`/${type}/${id}`, { append_to_response: ap, include_image_language: "en,null,hi", include_video_language: "en,hi" });
   } catch (e) { app.innerHTML = `<div class="page">${topbar("", { back: true })}<div class="screen" style="padding-top:calc(70px + env(safe-area-inset-top))">${errorBox(e)}</div></div>${tabbar("")}`; return; }
   const it = norm(d, type); it.genre_ids = (d.genres || []).map(g => g.id);
-  try { rememberFeat(d, type); } catch (e) {}
+  try { rememberFeat(d, type); noteOpen(it); } catch (e) {}
   if (inLib(it)) { const l = inLib(it); Object.assign(l, { title: it.title, poster: it.poster, backdrop: it.backdrop, date: it.date, genre_ids: it.genre_ids }); save.lib(); }
   document.title = it.title + " · Espresso";
   const cert = certOf(d, type);
@@ -1684,7 +1704,7 @@ function scoreCards(d, o) {
   const lvl = pv ? pv.level : es ? es.level : null;
   const hero = es ? `<button class="stat espresso-v" data-act="esp-why">
       <div class="ev-cup">${cupIcon(lvl, lvl === 3 ? "var(--accent)" : "currentColor")}</div>
-      <div class="ev-tx"><div class="k">${pv ? "Ice Engine · for you" : "Ice Engine verdict"}</div><div class="ev-n">${VERDICTS[lvl].n}</div><div class="ev-d">${VERDICTS[lvl].d}</div></div>
+      <div class="ev-tx"><div class="k">${pv ? "Ice Engine · for you" : "Ice Engine verdict"}</div><div class="ev-n">${VERDICTS[lvl].n}</div><div class="ev-d">${VERDICTS[lvl].d}${(() => { try { if (!hasTaste()) return ""; const it = { id: d.id, type: key.split(":")[0], genre_ids: (d.genres || []).map(g => g.id), lang: d.original_language, date: d.release_date || d.first_air_date, vote: d.vote_average, votes: d.vote_count, pop: d.popularity }; return ` · <b class="ev-m">${Math.round(matchOf(it).p * 100)}% match</b>`; } catch (e) { return ""; } })()}</div></div>
       <div class="ev-pct num">${es.pct}<small>th</small></div></button>` : "";
   return `${hero}
   <button class="stat sc" data-act="score-src" data-s="tmdb"><div><div class="k">TMDB users</div>${d.vote_count ? `<div class="v num">${tm}<span class="unit">%</span></div>` : em}</div>${d.vote_count ? dotMatrix(tm / 100, 40) : ""}</button>
@@ -2432,13 +2452,6 @@ function withExplore(main, explore, n = 24, every = 6) {
   }
   return out.slice(0, n);
 }
-async function forYou() {
-  if (!hasTaste()) return [];
-  const P = profile(), C = await candidates();
-  const all = ranked(C.list, P);
-  const main = all.filter(x => x.tag !== "explore"), exp = all.filter(x => x.tag === "explore");
-  return withExplore(main, exp, 24, 6);
-}
 async function seedShelf(seedKey) { const P = profile(), C = await candidates(); return ranked(C.list.filter(x => (x.tags || [x.tag]).includes("seed:" + seedKey)), P).map(x => ({ ...x, why: "" })); }
 async function tagShelf(tag) { const P = profile(), C = await candidates(); return ranked(C.list.filter(x => (x.tags || [x.tag]).includes(tag)), P).map(x => ({ ...x, why: "" })); }
 async function exploreShelf() { const P = profile(), C = await candidates(); return ranked(C.list.filter(x => x.tag === "explore"), P).slice(0, 18); }
@@ -2590,7 +2603,9 @@ async function vTaste(app) {
     <section class="panel inset taste-hero"><div class="kicker">Ice Engine</div><h1>Your taste</h1>
       <p>Built from ${P.n} title${P.n === 1 ? "" : "s"} on your list${Object.keys(ENG.bub || {}).length ? " and the genres you picked" : ""}. Your verdicts count most: Double Shot pulls hardest, Cold pushes away.</p>
       ${pct < 100 ? `<div class="tprog"><i style="width:${pct}%"></i></div><p class="attrib" id="fprog">Reading cast, directors and themes: ${pct}%</p>` : ""}
-      <div class="t-actions" style="margin:14px 0 0"><a class="btn white" href="#/bubbles">Edit genres</a></div></section>
+      <div class="t-actions" style="margin:14px 0 0"><a class="btn white" href="#/bubbles">Edit genres</a><a class="btn ghost" href="#/duel">Duels</a></div></section>
+    ${(() => { const tr = distinctTraits(); return tr.length ? `<div class="card"><h2>What makes your taste yours <small>Over-represented on your list vs all films</small></h2><div class="chips wrap">${tr.map(x => x.t === "d" ? `<a class="chip" href="#/person/${x.id}">${esc(x.label)}</a>` : x.t === "k" ? `<a class="chip" href="#/shelf/kw-${x.id}-${encodeURIComponent(x.label)}">${esc(x.label)}</a>` : `<span class="chip">${esc(x.label)}</span>`).join("")}</div></div>` : ""; })()}
+    <div class="card" id="eng-report"><h2>Engine report <small>Tested on your own list</small></h2><p class="label">Hides a quarter of your list, then checks whether the Ice Engine can pick those titles out from everything else. Run it any time to see how sharp it is.</p><button class="btn white" data-act="run-report" style="margin-top:12px">Run the check</button></div>
     ${P.top("g").length ? `<div class="card"><h2>Genres you lean into</h2><div class="tbars">${P.top("g", 7).map(bar).join("")}</div>${P.top("g", 4, false).length ? `<h2 style="margin-top:18px">Not for you</h2><div class="tbars neg">${P.top("g", 4, false).map(bar).join("")}</div>` : ""}</div>` : ""}
     ${chipsP("d", 8) ? `<div class="card"><h2>Directors & creators</h2><div class="chips wrap">${chipsP("d", 8)}</div></div>` : ""}
     ${chipsP("a", 10) ? `<div class="card"><h2>Actors</h2><div class="chips wrap">${chipsP("a", 10)}</div></div>` : ""}
@@ -2598,6 +2613,7 @@ async function vTaste(app) {
     ${langs || decs ? `<div class="card"><h2>Languages & eras</h2><div class="chips wrap">${langs}${decs}</div></div>` : ""}
     <div class="card"><h2>Tuning <small>Hold any poster to add</small></h2>
       ${no.map(([k, e]) => row(k, e, "un-fb", "Not interested" + (e.why && e.why !== "other" ? " · " + { genre: "not my genre", mood: "not in the mood", cast: "the cast" }[e.why] : ""))).join("")}
+      ${fbs.filter(([, e]) => e.t === "removed").slice(-8).map(([k, e]) => row(k, e, "un-fb", "Removed from watchlist")).join("")}
       ${sn.map(([k, e]) => row(k, e, "un-fb", "Snoozed until " + new Date(e.until).toLocaleDateString("en-IN", { day: "numeric", month: "short" }))).join("")}
       ${ex.map(x => row(keyOf(x), x, "un-excl", "Excluded from your taste")).join("")}
       ${ENG.hidden.map(h => `<div class="lrow"><div class="tx"><b>${esc(h.endsWith("-*") ? { "seed-*": "“Because you loved” shelves", "dir-*": "Director shelves", "act-*": "Actor shelves", "kwx-*": "Theme shelves" }[h] : (SHELVES().find(s => s.k === h) || { t: h }).t)}</b><span>Hidden from Home</span></div><button class="link-btn" data-act="un-hide" data-k="${esc(h)}">Show</button></div>`).join("")}
@@ -2606,10 +2622,322 @@ async function vTaste(app) {
   </div></div>${tabbar("more")}`;
   if (pct < 100) buildFeatures(n => { const p = $("#fprog"); if (p) p.textContent = `Reading cast, directors and themes: ${Math.min(99, Math.round((Object.keys(S.lib).filter(k => ENG.feat[k]).length) / libN * 100))}%`; }).then(() => { if (location.hash === "#/taste") route(); });
 }
+ACTS["run-report"] = () => {
+  const box = $("#eng-report"); if (!box) return;
+  box.innerHTML = `<h2>Engine report</h2><p class="label">Testing…</p>`;
+  setTimeout(() => {
+    const R = engineReport();
+    if (!R.ready) { box.innerHTML = `<h2>Engine report</h2><p class="label">Still warming up: it needs 15+ titles on your list with full details (has ${R.posN}) and 20+ others it has studied (has ${R.negN}). Open Home and a few titles, then try again.</p>`; return; }
+    const pc = x => Math.round(x * 100);
+    const M = R.M, b = M.beta;
+    box.innerHTML = `<h2>Engine report <small>Tested on your own list</small></h2>
+      <div class="rep">
+        <div class="rep-k"><b class="num">${pc(R.auc3)}%</b><span>Picks a title you saved over a random one</span></div>
+        <div class="rep-k"><b class="num">${pc(R.hit5)}%</b><span>Hidden titles landing in its top 5 of 21</span></div>
+      </div>
+      <div class="rep-cmp"><span>Old engine (genres + language)</span><i style="--w:${pc(R.auc1)}%"></i><b class="num">${pc(R.auc1)}%</b><span>Ice Engine v3</span><i class="v3" style="--w:${pc(R.auc3)}%"></i><b class="num">${pc(R.auc3)}%</b></div>
+      <p class="attrib" style="margin-top:10px">50% would be a coin flip. Learned from ${R.posN} titles on your list and ${R.negN} it has studied.${M.trained ? ` Match % is calibrated on your phone from ${M.posN} titles you kept and ${M.negN} you didn't.` : " Match % uses its starting settings until you have 10+ titles it can learn from."}</p>`;
+  }, 30);
+};
 ACTS["un-fb"] = a => { delete ENG.fb[a.dataset.k]; saveEng.fb(); CANDS = null; route(); };
 ACTS["un-excl"] = a => { delete ENG.excl[a.dataset.k]; saveEng.excl(); CANDS = null; route(); };
 ACTS["un-hide"] = a => { ENG.hidden = ENG.hidden.filter(x => x !== a.dataset.k); saveEng.shelves(); route(); };
 ACTS["reset-order"] = () => { ENG.stat = {}; ENG.pins = []; saveEng.shelves(); toast("Home order reset"); };
+
+// =============================================================
+// ICE ENGINE v3
+// 1. Feature map: every title becomes a TF-IDF vector over its genres, themes, director/creator,
+//    cast, language, country and decade. Rare shared traits count more than common ones.
+// 2. Taste vector: your list (watchlist counts, verdicts count more), minus the catalogue baseline
+//    (lift: what is over-represented on your list compared with what's popular), minus what you push away.
+// 3. Implicit signals: picks you keep scrolling past, titles you remove, titles you open.
+// 4. Match %: a logistic model trained on your phone (your list vs everything else) over similarity,
+//    quality and novelty, scored leave-one-out so it can't cheat.
+// 5. Two-stage ranking like the big apps: cheap retrieval, then a rerank with full features,
+//    Thompson-sampled uncertainty for exploration and MMR for variety.
+// 6. Duels: "which would you rather?" taps update the taste vector (Bradley-Terry, online SGD).
+// 7. A report that measures all of this against your real list.
+// =============================================================
+const TOKW = { g: 1, k: .7, d: 1.6, a: .55, l: .8, c: .45, y: .35 };
+function toks(f) {
+  const t = {};
+  (f.g || []).forEach(g => t["g:" + g] = TOKW.g);
+  (f.k || []).forEach(k => t["k:" + k] = TOKW.k);
+  (f.d || []).forEach(p => t["d:" + p] = TOKW.d);
+  (f.a || []).forEach((p, i) => t["a:" + p] = TOKW.a * (1 - i * .15));
+  if (f.l) t["l:" + f.l] = TOKW.l;
+  (f.c || []).forEach(c => t["c:" + c] = TOKW.c);
+  if (f.y) t["y:" + f.y] = TOKW.y;
+  return t;
+}
+const liteFeat = it => ({ g: canonOf(it.genre_ids), k: [], d: [], a: [], l: it.lang || "", c: [], y: it.date ? Math.floor(+it.date.slice(0, 4) / 10) * 10 : 0, lite: true });
+const featOf = it => ENG.feat[keyOf(it)] || liteFeat(it);
+
+let IDF = null, VCACHE = new Map(), IDF_POW = 1.5;
+function idf() {
+  const fs = Object.values(ENG.feat);
+  if (IDF && IDF.N === fs.length) return IDF;
+  const df = {}; fs.forEach(f => { for (const t in toks(f)) df[t] = (df[t] || 0) + 1; });
+  const N = fs.length;
+  IDF = { N, df, get: t => Math.log((N + 1) / ((df[t] || 0) + 1)) + 1 };
+  VCACHE = new Map();
+  return IDF;
+}
+function vecOf(f, key) {
+  const I = idf();
+  if (key && !f.lite && VCACHE.has(key)) return VCACHE.get(key);
+  const t = toks(f); let n = 0;
+  // min-df 2: a trait no other title shares can't connect anything, it only dilutes the vector
+  for (const k in t) { if (I.N > 50 && (I.df[k] || 0) < 2) { delete t[k]; continue; } t[k] *= Math.pow(I.get(k), IDF_POW); n += t[k] * t[k]; }
+  n = Math.sqrt(n) || 1; for (const k in t) t[k] /= n;
+  if (key && !f.lite) VCACHE.set(key, t);
+  return t;
+}
+function dot(a, b) { let s = 0; const ka = Object.keys(a), kb = Object.keys(b); const [x, y] = ka.length < kb.length ? [a, b] : [b, a]; for (const k in x) if (y[k] !== undefined) s += x[k] * y[k]; return s; }
+const addTo = (U, v, w) => { for (const k in v) U[k] = (U[k] || 0) + v[k] * w; };
+const norm2 = U => Math.sqrt(Object.values(U).reduce((a, x) => a + x * x, 0)) || 1;
+const sigm = x => 1 / (1 + Math.exp(-x));
+const randn = () => { let u = 0, v = 0; while (!u) u = Math.random(); while (!v) v = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
+
+// ---------- implicit signals ----------
+ENG.imp = store.get("imp", {});      // key -> times shown in For You without action
+ENG.opened = store.get("opened", {}); // key -> last opened
+ENG.duelW = store.get("duelW", {}); ENG.duelN = store.get("duelN", 0);
+const SEEN_SESSION = new Set();
+function noteImpressions(list) {
+  list.slice(0, 8).forEach(it => { const k = keyOf(it); if (SEEN_SESSION.has(k) || inLib(it)) return; SEEN_SESSION.add(k); ENG.imp[k] = (ENG.imp[k] || 0) + 1; });
+  store.set("imp", ENG.imp);
+}
+function noteOpen(it) { const k = keyOf(it); ENG.opened[k] = Date.now(); delete ENG.imp[k]; store.set("opened", ENG.opened); store.set("imp", ENG.imp); }
+const ignored = k => (ENG.imp[k] || 0) >= 4 && !ENG.opened[k] && !S.lib[k];
+// removing a watchlist title you never watched is a clear "no"
+const _removeFromLib = removeFromLib;
+removeFromLib = function (it) {
+  const k = keyOf(it), prev = S.lib[k];
+  _removeFromLib(it);
+  if (prev && prev.status === "want") { ENG.fb[k] = { t: "removed", at: Date.now(), g: canonOf(prev.genre_ids), title: prev.title, type: prev.type, id: prev.id, poster: prev.poster }; saveEng.fb(); }
+};
+const _blocked = blocked;
+blocked = function (it) { const f = ENG.fb[keyOf(it)]; return _blocked(it) || (f && f.t === "removed") || (ENG.imp[keyOf(it)] || 0) >= 8; };
+
+// ---------- the taste vector ----------
+let UV = null, UVver = "";
+function corpusBaseline() {
+  const B = {}; let n = 0;
+  for (const [k, f] of Object.entries(ENG.feat)) { if (S.lib[k]) continue; addTo(B, vecOf(f, k), 1); n++; }
+  if (n) for (const k in B) B[k] /= n;
+  return { B, n };
+}
+function posWeight(x) {
+  if (x.status === "watched") return x.verdict == null ? 1.1 : [-1.4, 0.25, 1.8, 2.8][x.verdict];
+  return x.status === "watching" ? 1.4 : 1; // watchlist: "I want to spend two hours on this"
+}
+function userVector(exclude) {
+  const ver = [ENG.ver, libVer(), idf().N, ENG.duelN, Object.keys(ENG.imp).length].join("|");
+  if (!exclude && UV && UVver === ver) return UV;
+  const raw = {}; let pw = 0, nw = 0; const per = {};
+  for (const x of Object.values(S.lib)) {
+    const k = keyOf(x);
+    if (x.type === "collection" || ENG.excl[k] || (exclude && exclude.has(k))) continue;
+    const age = (Date.now() - (x.added || Date.now())) / 864e5;
+    const w = posWeight(x) * (0.55 + 0.45 * Math.exp(-age / 240)); // taste drifts: recent adds speak louder
+    const v = vecOf(featOf(x), ENG.feat[k] ? k : null);
+    addTo(raw, v, w); per[k] = { v, w };
+    if (w > 0) pw += w; else nw -= w;
+  }
+  // push-aways: not interested, removed, kept ignoring
+  Object.entries(ENG.fb).forEach(([k, e]) => { if ((e.t === "no" || e.t === "removed") && !S.lib[k]) { const f = ENG.feat[k] || { g: e.g || [], l: e.l || "", lite: true }; addTo(raw, vecOf(f, ENG.feat[k] ? k : null), e.why === "genre" ? -1.2 : -0.6); } });
+  Object.keys(ENG.imp).filter(ignored).slice(0, 60).forEach(k => { const f = ENG.feat[k]; if (f) addTo(raw, vecOf(f, k), -0.25); });
+  // scale to a mean, then lift: subtract the catalogue baseline so distinctive taste stands out
+  const s = Math.max(1, pw);
+  for (const k in raw) raw[k] /= s;
+  const { B, n } = corpusBaseline();
+  if (n >= 20) for (const k in B) raw[k] = (raw[k] || 0) - 0.35 * B[k];
+  // genres you picked (bubbles) and duel learning
+  const bw = { 1: .12, 2: .25, "-1": -.35 };
+  Object.entries(ENG.bub || {}).forEach(([b, st]) => { const Bb = BUBBLES.find(z => z.k === b); if (Bb && bw[st]) Bb.keys.forEach(t => raw[t] = (raw[t] || 0) + bw[st] * (idf().get(t) / 3)); });
+  for (const k in ENG.duelW) raw[k] = (raw[k] || 0) + ENG.duelW[k];
+  const U = { raw, n: norm2(raw), per, s };
+  if (!exclude) { UV = U; UVver = ver; }
+  return U;
+}
+const cosU = (U, v) => dot(U.raw, v) / U.n;
+// leave-one-out similarity for a title already on your list (so the model can't grade its own homework)
+function cosLOO(U, k) {
+  const p = U.per[k]; if (!p) return null;
+  const w = p.w / U.s, d = dot(U.raw, p.v);
+  const n2 = U.n * U.n - 2 * w * d + w * w;
+  return (d - w) / Math.sqrt(Math.max(1e-9, n2));
+}
+
+// ---------- quality and novelty ----------
+function qualityZ(it) {
+  const sv = SV[keyOf(it)];
+  if (sv) { const zs = SRC_KEYS.map(k => sv[k]).filter(x => x != null); if (zs.length) return zs.reduce((a, b) => a + b, 0) / zs.length; }
+  const v = it.votes || 0, r = it.vote || 0; if (!v) return 0;
+  const sh = (v * r + 150 * 6.4) / (v + 150); return (sh - 6.4) / 1.0;
+}
+const novelty = it => -Math.log10((it.pop || 1) + 1) + 1.2;
+
+// ---------- the Match model (logistic regression, trained on this phone) ----------
+let MM = null, MMver = "";
+const DEFAULT_BETA = [-2.2, 9];
+const QUALITY_W = 0.45, NOVELTY_W = 0.08;
+function phi(cos) { return [1, cos]; }
+const extras = it => QUALITY_W * Math.max(-2.5, Math.min(2.5, qualityZ(it))) + NOVELTY_W * (it.pop ? novelty(it) : 0);
+function trainMatch() {
+  const U = userVector();
+  const ver = UVver + "|" + Object.keys(ENG.feat).length;
+  if (MM && MMver === ver) return MM;
+  const X = [], y = [], wt = [];
+  for (const x of Object.values(S.lib)) {
+    const k = keyOf(x); if (x.type === "collection" || ENG.excl[k] || !ENG.feat[k]) continue;
+    const c = cosLOO(U, k); if (c == null) continue;
+    const pos = posWeight(x) > 0.5;
+    X.push(phi(c)); y.push(pos ? 1 : 0); wt.push(pos ? 1 : 1.5);
+  }
+  const posN = y.filter(Boolean).length;
+  Object.entries(ENG.fb).forEach(([k, e]) => { if ((e.t === "no" || e.t === "removed") && ENG.feat[k]) { X.push(phi(cosU(U, vecOf(ENG.feat[k], k)))); y.push(0); wt.push(1.5); } });
+  // everything else in the catalogue you've seen pass by: unlabeled, treated as weak negatives
+  const others = Object.entries(ENG.feat).filter(([k]) => !S.lib[k] && !ENG.fb[k]);
+  others.sort(() => Math.random() - .5).slice(0, Math.max(40, posN * 2)).forEach(([k, f]) => { X.push(phi(cosU(U, vecOf(f, k)))); y.push(0); wt.push(ignored(k) ? 1 : 0.35); });
+  const negN = y.length - posN;
+  if (posN < 10 || negN < 10) { MM = { beta: DEFAULT_BETA, trained: false, posN, negN }; MMver = ver; return MM; }
+  // standardise, then gradient descent with an L2 pull toward the default model
+  const d = X[0].length, mu = Array(d).fill(0), sd = Array(d).fill(1);
+  for (let j = 1; j < d; j++) { mu[j] = X.reduce((a, r) => a + r[j], 0) / X.length; sd[j] = Math.sqrt(X.reduce((a, r) => a + (r[j] - mu[j]) ** 2, 0) / X.length) || 1; }
+  const Z = X.map(r => r.map((x, j) => j ? (x - mu[j]) / sd[j] : 1));
+  let b = Array(d).fill(0); const lam = 0.02, lr = 0.5, W = wt.reduce((a, x) => a + x, 0);
+  for (let it = 0; it < 400; it++) {
+    const g = Array(d).fill(0);
+    Z.forEach((r, i) => { const p = sigm(r.reduce((a, x, j) => a + x * b[j], 0)); const e = (p - y[i]) * wt[i]; for (let j = 0; j < d; j++) g[j] += e * r[j]; });
+    for (let j = 0; j < d; j++) b[j] -= lr * (g[j] / W + (j ? lam * b[j] : 0));
+  }
+  // back to raw feature scale
+  const beta = Array(d).fill(0); beta[0] = b[0];
+  for (let j = 1; j < d; j++) { beta[j] = b[j] / sd[j]; beta[0] -= b[j] * mu[j] / sd[j]; }
+  if (beta[1] <= 0) beta[1] = DEFAULT_BETA[1]; // similarity must never count against you
+  MM = { beta, trained: true, posN, negN, mu, sd }; MMver = ver;
+  return MM;
+}
+function matchOf(it) {
+  const U = userVector(), k = keyOf(it), f = featOf(it);
+  const v = vecOf(f, ENG.feat[k] ? k : null);
+  const c = S.lib[k] ? (cosLOO(U, k) ?? cosU(U, v)) : cosU(U, v);
+  const M = trainMatch();
+  const logit = phi(c).reduce((a, x, j) => a + x * M.beta[j], 0) + extras(it);
+  // how much do we really know? full features and overlap with your taste shrink the uncertainty
+  const tk = Object.keys(v), ov = tk.filter(t => (U.raw[t] || 0) > 0).length / Math.max(1, tk.length);
+  const sigma = (f.lite ? 0.9 : 0.45) * (1 - Math.min(1, ov * 1.6)) + 0.12;
+  return { p: sigm(logit), logit, cos: c, sigma, v };
+}
+
+// ---------- two-stage ranking ----------
+async function fetchFeats(list, cap = 70) {
+  const todo = list.filter(it => !ENG.feat[keyOf(it)]).slice(0, cap);
+  if (!todo.length) return;
+  const work = async () => { while (todo.length) { const x = todo.shift(); try { const d = await tmdb(`/${x.type}/${x.id}`, { append_to_response: x.type === "tv" ? "keywords,aggregate_credits" : "keywords,credits" }); ENG.feat[keyOf(x)] = featFrom(d, x.type); } catch (e) { if (e instanceof Blocked) todo.length = 0; } } };
+  await Promise.all([work(), work(), work(), work()]);
+  // keep the cache bounded
+  const keys = Object.keys(ENG.feat); if (keys.length > 3000) keys.filter(k => !S.lib[k]).sort((a, b) => (ENG.feat[a].t || 0) - (ENG.feat[b].t || 0)).slice(0, keys.length - 3000).forEach(k => delete ENG.feat[k]);
+  saveEng.feat(); ENG.ver++;
+}
+function rerank(list, n, opts = {}) {
+  const scored = list.map(it => { const m = matchOf(it); const sample = m.logit + (opts.explore === false ? 0 : randn() * m.sigma); return { ...it, match: Math.round(m.p * 100), _m: m, _s: sample + 0.35 * (it.src || 0) + (it.hits > 1 ? 0.15 * Math.log2(it.hits) : 0), explore: opts.explore !== false && m.sigma > 0.45 && sample - m.logit > 0.5 }; });
+  scored.sort((a, b) => b._s - a._s);
+  // MMR: each next pick trades relevance against similarity to what's already chosen
+  const out = [], pool = scored.slice(0, Math.max(n * 3, 40)), per = {};
+  while (out.length < n && pool.length) {
+    let bi = 0, bv = -1e9;
+    pool.forEach((c, i) => { const red = out.length ? Math.max(...out.map(o => dot(o._m.v, c._m.v))) : 0; const val = c._s - 1.6 * red - ((per[c.why] || 0) >= 4 ? 4 : 0); if (val > bv) { bv = val; bi = i; } });
+    const pk = pool.splice(bi, 1)[0]; per[pk.why] = (per[pk.why] || 0) + 1; out.push(pk);
+  }
+  return out;
+}
+async function forYou() {
+  if (!hasTaste()) return [];
+  const P = profile(), C = await candidates();
+  const stage1 = ranked(C.list, P).slice(0, 90);
+  await fetchFeats(stage1, 70);
+  const out = rerank(stage1.filter(it => !blocked(it)), 24);
+  noteImpressions(out);
+  return out.map(x => ({ ...x, why: x.explore && !x.why?.startsWith("Something") ? `New for you · ${x.match}% match` : x.why }));
+}
+seedShelf = async function (seedKey) { const P = profile(), C = await candidates(); const l = ranked(C.list.filter(x => (x.tags || [x.tag]).includes("seed:" + seedKey)), P); return rerank(l, 20, { explore: false }).map(x => ({ ...x, why: "" })); };
+tagShelf = async function (tag) { const P = profile(), C = await candidates(); const l = ranked(C.list.filter(x => (x.tags || [x.tag]).includes(tag)), P); return rerank(l, 20, { explore: false }).map(x => ({ ...x, why: "" })); };
+
+// ---------- duels ----------
+function duelPair() {
+  const pool = Object.values(S.lib).filter(x => x.type !== "collection" && ENG.feat[keyOf(x)] && x.poster && (x.status === "want" || (x.status === "watched" && (x.verdict ?? 2) >= 1)));
+  if (pool.length < 6) return null;
+  for (let t = 0; t < 30; t++) {
+    const a = pool[Math.floor(Math.random() * pool.length)], b = pool[Math.floor(Math.random() * pool.length)];
+    if (a === b) continue;
+    const va = vecOf(ENG.feat[keyOf(a)], keyOf(a)), vb = vecOf(ENG.feat[keyOf(b)], keyOf(b));
+    if (dot(va, vb) < 0.35) return [a, b, va, vb];
+  }
+  return null;
+}
+function duelUpdate(vw, vl) {
+  const d = {}; for (const k in vw) d[k] = vw[k]; for (const k in vl) d[k] = (d[k] || 0) - vl[k];
+  const U = userVector();
+  const s = dot(U.raw, d) / U.n * 3 + dot(ENG.duelW, d);
+  const g = 0.35 * (1 - sigm(s));
+  for (const k in d) { ENG.duelW[k] = Math.max(-.6, Math.min(.6, (ENG.duelW[k] || 0) + g * d[k])); if (Math.abs(ENG.duelW[k]) < 1e-4) delete ENG.duelW[k]; }
+  ENG.duelN++; store.set("duelW", ENG.duelW); store.set("duelN", ENG.duelN); UV = null;
+}
+async function vDuel(app) {
+  document.title = "Duels · Espresso";
+  let done = 0;
+  const draw = () => {
+    const pr = duelPair();
+    app.innerHTML = `<div class="page">${topbar("", { back: true })}<div class="screen" style="padding-top:calc(70px + env(safe-area-inset-top))">
+      <h2 class="bb-h">Which would you rather watch?</h2>
+      <p class="bb-sub">Quick taps teach the Ice Engine faster than ratings. ${ENG.duelN} duels so far${done ? ` · ${done} this round` : ""}.</p>
+      ${pr ? `<div class="duel">${[0, 1].map(i => `<button class="duel-c" data-i="${i}"><div class="poster">${imgTag(IMG(pr[i].poster, "w342"), pr[i].title)}</div><b>${esc(pr[i].title)}</b><span>${esc([yearOf(pr[i].date), typeLbl(pr[i].type)].filter(Boolean).join(" · "))}</span></button>`).join("")}</div>
+      <button class="btn ghost block" id="duel-skip">Can't decide, skip</button>` : `<p class="label">Add a few more titles to your list and open them, so the engine knows enough about them to pair.</p>`}
+    </div></div>${tabbar("more")}`;
+    if (!pr) return;
+    $$(".duel-c", app).forEach(b => b.onclick = () => { const i = +b.dataset.i; b.classList.add("win"); duelUpdate(pr[i + 2], pr[(1 - i) + 2]); done++; setTimeout(draw, 260); });
+    $("#duel-skip").onclick = draw;
+  };
+  draw();
+}
+
+// ---------- the report: is it actually good? ----------
+function auc(pos, neg) { let s = 0; pos.forEach(p => neg.forEach(n => s += p > n ? 1 : p === n ? .5 : 0)); return pos.length && neg.length ? s / (pos.length * neg.length) : null; }
+function v1Score(trainKeys, it) { // the old engine: genre and language counts
+  const P = {}; trainKeys.forEach(k => { const x = S.lib[k]; const f = featOf(x); const w = posWeight(x); f.g.forEach(g => P["g:" + g] = (P["g:" + g] || 0) + w / Math.sqrt(f.g.length || 1)); P["l:" + f.l] = (P["l:" + f.l] || 0) + w * .8; });
+  return f2 => { const m = Math.max(...Object.values(P).map(Math.abs), 1); let g = 0; f2.g.forEach(x => g += (P["g:" + x] || 0) / m); return (f2.g.length ? g / Math.sqrt(f2.g.length) : 0) + .5 * (P["l:" + f2.l] || 0) / m; };
+}
+function engineReport() {
+  const posKeys = Object.keys(S.lib).filter(k => S.lib[k].type !== "collection" && ENG.feat[k] && posWeight(S.lib[k]) > 0.5 && !ENG.excl[k]);
+  const negKeys = Object.keys(ENG.feat).filter(k => !S.lib[k]);
+  if (posKeys.length < 15 || negKeys.length < 20) return { ready: false, posN: posKeys.length, negN: negKeys.length };
+  const sh = posKeys.slice().sort(() => Math.random() - .5), folds = 4, r1 = [], r3 = [], hits = [];
+  for (let f = 0; f < folds; f++) {
+    const test = new Set(sh.filter((_, i) => i % folds === f)), train = sh.filter(k => !test.has(k));
+    const U = userVector(test), v1 = v1Score(train, null);
+    const negs = negKeys.slice().sort(() => Math.random() - .5).slice(0, Math.min(200, negKeys.length));
+    const s3 = k => cosU(U, vecOf(ENG.feat[k], k));
+    const p3 = [...test].map(s3), n3 = negs.map(s3);
+    const p1 = [...test].map(k => v1(ENG.feat[k])), n1 = negs.map(k => v1(ENG.feat[k]));
+    r3.push(auc(p3, n3)); r1.push(auc(p1, n1));
+    // hit rate: does the hidden title land in the top 5 among 20 random others?
+    p3.forEach(p => { const sample = n3.slice().sort(() => Math.random() - .5).slice(0, 20); hits.push(sample.filter(n => n >= p).length < 5 ? 1 : 0); });
+  }
+  const mean = a => a.reduce((x, y) => x + y, 0) / a.length;
+  const M = trainMatch();
+  return { ready: true, posN: posKeys.length, negN: negKeys.length, auc1: mean(r1), auc3: mean(r3), hit5: mean(hits), M };
+}
+function distinctTraits(n = 12) {
+  const U = userVector();
+  return Object.entries(U.raw).filter(([k, w]) => w > 0 && /^(g|k|d|l|c)/.test(k)).sort((a, b) => b[1] - a[1]).slice(0, n).map(([k]) => {
+    const t = k[0], id = k.slice(2);
+    const label = t === "g" ? id : t === "l" ? langName(id) : t === "c" ? (id === "IN" ? "Indian" : id === "KR" ? "Korean" : id === "JP" ? "Japanese" : id === "US" ? "American" : id === "GB" ? "British" : id) : nm(k);
+    return label ? { k, t, id, label } : null;
+  }).filter(Boolean).filter((x, i, arr) => arr.findIndex(y => y.label === x.label) === i);
+}
 
 // floating top bar turns solid once you scroll
 window.addEventListener("scroll", () => { const tb = $(".topbar.float"); if (tb) tb.classList.toggle("solid", window.scrollY > 120); }, { passive: true });
