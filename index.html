@@ -884,6 +884,112 @@ details.fold > summary h2::after { align-self: center; }
 .gb-cup { right: 4px; bottom: -14px; width: 190px; height: 215px; }
 .gb-cup.iced { right: 14px; bottom: -22px; width: 170px; height: 193px; }
 .gb-cup.iced { right: 10px; bottom: -26px; width: 186px; height: 211px; }
+/* Tonight: the poster is never covered. Details sit below it. */
+.tn-card { height: auto; min-height: 0; }
+.tn-in { padding: 18px 14px 14px; }
+.tn-poster { width: 188px; margin-top: 16px; }
+.tn-pocket { margin-top: 16px; background: transparent; backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: none; padding: 0 6px 4px; }
+.tn-notch { display: none; }
+.tn-title { font-size: 26px; }
+/* banner without an arrow: text gets the room */
+.gbanner p { max-width: 190px; }
+
+</style>
+<style>
+/* =========================================================
+   Espresso · Luma system, rebuilt from scratch
+   One screen at a time. This file owns Home (.lh).
+   Palette: white #FFFFFF · grey #D1D2D2 · charcoal #303030
+            ink #1B1D1F · red #D71921
+   Luma rules: two-tone page (light top, black bottom),
+   centred and symmetric, few elements, red only on the
+   active / hero element, soft edges everywhere.
+   ========================================================= */
+.lh {
+  --lh-top: #F1F1F3;          /* Luma's white panel (#F3F3F7) in our grey */
+  --lh-card: #FFFFFF;
+  --lh-ink: #1B1D1F;
+  --lh-mute: #8A8C90;
+  --lh-faint: #C4C5C7;
+  --lh-dark: #0E0F10;         /* Luma's #0D0D0D bottom */
+  --lh-tile: #1E1F21;
+  --lh-red: #D71921;
+  --lh-r-lg: 30px;            /* panels, tiles */
+  --lh-r-md: 22px;            /* cards */
+  padding: 0 !important; background: var(--lh-dark); min-height: 100vh;
+}
+[data-theme="light"] .lh { --lh-top: #FFFFFF; --lh-card: #F3F3F5; --lh-dark: #1B1D1F; --lh-tile: #262729; }
+
+/* ---------- top: the light panel ---------- */
+.lh-top { position: relative; background: var(--lh-top); color: var(--lh-ink); border-radius: 0 0 var(--lh-r-lg) var(--lh-r-lg); padding: calc(10px + env(safe-area-inset-top)) 16px 30px; }
+.lh-bar { display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; height: 54px; padding: 0 5px; border-radius: 999px; background: var(--lh-card); box-shadow: 0 1px 0 rgba(27,29,31,.04); }
+.lh-ic, .lh-av { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; color: var(--lh-ink); text-decoration: none; }
+.lh-ic svg { width: 20px; height: 20px; }
+.lh-av { width: 40px; height: 40px; margin-left: 2px; background: var(--lh-ink); color: #fff; font-size: 15px; font-weight: 500; }
+.lh-word { text-align: center; font-size: 16px; font-weight: 500; letter-spacing: .01em; }
+
+.lh-hero { display: grid; grid-template-columns: 52% 1fr; gap: 12px; margin: 18px 0 0 -16px; }
+.lh-photo { position: relative; display: block; aspect-ratio: 2 / 3; border-radius: 0 var(--lh-r-md) var(--lh-r-md) 0; }
+.lh-img { position: absolute; inset: 0; border-radius: inherit; background: #D9D9DB center / cover no-repeat; box-shadow: 0 18px 40px -18px rgba(27,29,31,.45); }
+/* Luma's motion streak: the poster smeared sideways, fading softly behind the day grid */
+.lh-streak { position: absolute; top: 8%; bottom: 8%; left: 30%; right: -46%; background: center / 100% 100% no-repeat; filter: url(#hstreak) saturate(1.2); opacity: .4;
+  -webkit-mask: linear-gradient(90deg, #000 40%, transparent 100%); mask: linear-gradient(90deg, #000 40%, transparent 100%); }
+
+.lh-days { display: grid; grid-template-columns: 1fr 1fr; gap: 18px 6px; align-content: start; padding: 10px 2px 0 6px; position: relative; z-index: 1; }
+/* Luma's date grid: bare numerals, a tiny column of dots beside each, weekday under */
+.lh-day { all: unset; box-sizing: border-box; cursor: pointer; display: grid; grid-template-columns: auto 6px; grid-template-rows: auto auto; column-gap: 7px; row-gap: 4px; justify-content: start; }
+.lh-day .n { font-size: 30px; font-weight: 300; line-height: .95; letter-spacing: -.01em; }
+.lh-day .dots { display: flex; flex-direction: column; justify-content: space-between; height: 26px; padding: 1px 0; }
+.lh-day .w { grid-column: 1 / -1; font-size: 12px; color: var(--lh-mute); }
+.lh-day .dots i { width: 4px; height: 4px; border-radius: 50%; background: var(--lh-faint); opacity: .55; }
+.lh-day .dots i.mv { background: var(--lh-ink); opacity: 1; }
+.lh-day .dots i.tv { background: var(--lh-mute); opacity: 1; }
+.lh-day.today .n, .lh-day.today .w { color: var(--lh-red); }
+.lh-day.today .dots i.mv { background: var(--lh-red); }
+.lh-day:focus-visible { outline: 2px solid var(--lh-red); outline-offset: 2px; }
+
+/* the pick card: beside the poster, never on it */
+.lh-side { display: flex; flex-direction: column; justify-content: space-between; gap: 10px; min-width: 0; }
+.lh-stat { position: relative; display: block; min-height: 112px; padding: 14px 14px 12px; border-radius: var(--lh-r-md); background: var(--lh-card); color: var(--lh-ink); text-decoration: none; overflow: hidden; z-index: 1; }
+.lh-stat-tx { position: relative; z-index: 1; display: flex; flex-direction: column; gap: 4px; padding-right: 40px; }
+.lh-stat .k { font-size: 12px; color: var(--lh-mute); }
+.lh-stat .t { font-size: 17px; font-weight: 500; line-height: 1.15; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.lh-stat .m { font-size: 12px; color: var(--lh-mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lh-stat .m b { color: var(--lh-red); font-weight: 500; }
+.lh-cup { position: absolute; right: 8px; bottom: 8px; width: 46px; height: 52px; pointer-events: none; }
+.lh-cup svg { width: 100%; height: 100%; }
+
+.lh-dots { display: flex; justify-content: center; gap: 6px; height: 6px; margin: 18px 0 0; }
+.lh-dots button { all: unset; cursor: pointer; width: 6px; height: 6px; border-radius: 99px; background: var(--lh-faint); transition: width .3s cubic-bezier(.2,.8,.2,1), background .3s; }
+.lh-dots button.on { width: 20px; background: var(--lh-ink); }
+
+/* Luma's notch: the panel drops a small tab into the dark */
+.lh-tab { all: unset; cursor: pointer; position: absolute; left: 50%; bottom: -23px; transform: translateX(-50%); width: 96px; height: 24px; display: grid; place-items: center; }
+.lh-tab svg { position: absolute; inset: 0; width: 100%; height: 100%; fill: var(--lh-top); }
+.lh-tab i { position: relative; width: 9px; height: 9px; margin-top: -6px; border-right: 1.6px solid var(--lh-ink); border-bottom: 1.6px solid var(--lh-ink); transform: rotate(45deg); }
+
+/* ---------- bottom: the dark ---------- */
+.lh-dark { color: #fff; padding: 34px 0 calc(110px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 30px; }
+.lh-dark > * { margin-left: 16px; margin-right: 16px; }
+.lh-dark > .ticker { margin: -6px 0 -8px; }
+.lh-dark > .gbanner { margin-top: 0; margin-bottom: 0; }
+.lh-sec { display: flex; flex-direction: column; gap: 14px; }
+.lh-h { margin: 0; font-size: 22px; font-weight: 400; color: #fff; }
+
+/* Luma's program tiles: soft squircles, glow inside, round chevron top-right */
+.lh-tiles { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; margin: 0 -16px; padding: 0 16px 4px; scrollbar-width: none; }
+.lh-tiles::-webkit-scrollbar { display: none; }
+.lh-tile { position: relative; flex: 0 0 156px; height: 176px; border-radius: var(--lh-r-lg); overflow: hidden; scroll-snap-align: start; background: var(--lh-tile); color: #fff; text-decoration: none; isolation: isolate; }
+.lh-tile .blob { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; }
+.lh-tile::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px rgba(255,255,255,.07); pointer-events: none; }
+.lh-tt { position: absolute; left: 16px; top: 16px; right: 52px; font-size: 16px; font-weight: 500; line-height: 1.2; }
+.lh-ts { position: absolute; left: 16px; right: 14px; bottom: 14px; font-size: 12px; color: rgba(255,255,255,.72); line-height: 1.3; }
+.lh-go { position: absolute; right: 12px; top: 12px; width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: rgba(255,255,255,.16); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); box-shadow: inset 0 0 0 1px rgba(255,255,255,.2); }
+.lh-go svg { width: 14px; height: 14px; }
+.lh-tile:active { transform: scale(.98); }
+.lh-attr { text-align: center; color: rgba(255,255,255,.4); }
+
+@media (prefers-reduced-motion: reduce) { .lh-dots button { transition: none; } }
 
 </style>
 </head>
@@ -1278,7 +1384,7 @@ function card(it, mode = "") {
 }
 const skelRow = (n = 5, w = 128, ratio = "2/3") => Array.from({ length: n }, () => `<div class="pc" style="width:${w}px"><div class="poster skel" style="aspect-ratio:${ratio}"></div></div>`).join("");
 function shelfHTML(id, title, sub = "", more = "", ratio, menu) {
-  return `<section class="shelf" data-shelf="${id}"><div class="section-title"><div>${esc(title)}${sub ? `<small>${esc(sub)}</small>` : ""}</div><div class="st-end">${more ? `<a class="link-btn" href="${more}">See all</a>` : ""}${menu ? `<button class="icon-btn sm" data-act="shelf-menu" data-k="${esc(id)}" data-t="${esc(title)}" aria-label="Shelf options">${I.dots}</button>` : ""}</div></div><div class="row">${ratio ? skelRow(3, 300, ratio) : skelRow()}</div></section>`;
+  return `<section class="shelf" data-shelf="${id}"><div class="section-title" ${menu ? `data-hold-k="${esc(id)}" data-hold-t="${esc(title)}"` : ""}><div>${esc(title)}${sub ? `<small>${esc(sub)}</small>` : ""}</div><div class="st-end">${more ? `<a class="link-btn" href="${more}">See all</a>` : ""}</div></div><div class="row">${ratio ? skelRow(3, 300, ratio) : skelRow()}</div></section>`;
 }
 function fillRow(sec, list, mode = "") {
   const row = $(".row", sec);
@@ -1703,37 +1809,65 @@ function homeShelf(s) {
 async function vHome(app) {
   document.title = "Espresso";
   HOME_SHELVES = orderShelves(SHELVES().filter(homeShelf));
-  app.innerHTML = `<div class="page">
-  <section class="panel home-top">
-    <div class="panel-top">${WM()}<div class="top-actions"><a class="icon-btn" href="#/search" aria-label="Search">${I.search}</a><a class="avatar" href="#/more">${esc((S.name || "?").slice(0, 1).toUpperCase())}</a></div></div>
-    <h1>Tonight <small>${new Date().toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short" })}</small></h1>
-    <div class="tn"><div class="tn-track" id="tn"><div class="tn-slide"><div class="tn-card skel"></div></div></div><div class="dots" id="tn-dots"></div></div>
-    <div class="wk-head"><span>Your week</span><a class="link-btn" href="#/upcoming">All upcoming</a></div>
-    <div class="datestrip wkstrip"><button class="icon-btn" data-act="home-shift" data-n="-5" aria-label="Earlier">${I.chevL}</button><div class="wk-days" id="wk">${weekStrip()}</div><button class="icon-btn" data-act="home-shift" data-n="5" aria-label="Later">${I.chev}</button></div>
-    <div class="wk-rail" id="wk-rail">${weekRail()}</div>
+  const t = todayISO();
+  app.innerHTML = `<div class="page lh">
+  <section class="lh-top">
+    <header class="lh-bar"><a class="lh-ic" href="#/search" aria-label="Search">${I.search}</a><span class="lh-word">Espresso</span><a class="lh-av" href="#/more" aria-label="You">${esc((S.name || "?").slice(0, 1).toUpperCase())}</a></header>
+    <div class="lh-hero">
+      <a class="lh-photo" id="lh-photo" href="#/home" aria-label="Tonight's pick"><span class="lh-streak"></span><span class="lh-img"></span></a>
+      <div class="lh-side"><div class="lh-days" id="lh-days">${lhDays()}</div>
+      <a class="lh-stat" id="lh-stat" href="#/home"><div class="lh-stat-tx"><span class="k">Tonight's pick</span><b class="t">&nbsp;</b><span class="m">&nbsp;</span></div><span class="lh-cup">${cupGlow(3)}</span></a></div>
+    </div>
+    <div class="lh-dots" id="lh-dots"></div>
+    <button class="lh-tab" data-act="lh-down" aria-label="Scroll to your picks"><svg viewBox="0 0 96 24" aria-hidden="true"><path d="M0 0 H96 C82 0 80 24 64 24 H32 C16 24 14 0 0 0 Z"/></svg><i></i></button>
   </section>
-  <div class="ticker" id="ticker" aria-label="Coming soon"><div class="tk-track"></div></div>
-  <div class="screen">
+  <div class="lh-dark" id="lh-dark">
+    <div class="ticker" id="ticker" aria-label="Coming soon"><div class="tk-track"></div></div>
     ${importBanner()}
-    ${S.keys.tmdb ? (!ENG.quiz && !store.get("quizSkip", false) ? glowBanner({ t: "Teach the Ice Engine your taste", s: "Two minutes: services, film cultures, eras and a few “this or that” picks.", btn: "Take the quiz", href: "#/quiz", iced: true }) : hasTaste() ? glowBanner({ t: "Can't decide what to watch?", s: "Let the Ice Engine pick one for tonight.", btn: "✦ Pick for me", act: "pick-me", iced: true }) : "") : ""}
-    <section class="shelf"><div class="section-title"><div>Pick a vibe<small>Tell Espresso how you feel tonight.</small></div></div>
-      <div class="glow-row">${VIBES.map((v, i) => `<a class="glow ${i % 2 ? "gray" : ""}" href="#/shelf/${v.k}">${blob(v.shape, i % 2 ? "gray" : "red")}<span class="chev">${I.chev}</span><div><div class="gt">${esc(v.t)}</div></div><div class="gb">${esc(v.s)}</div></a>`).join("")}</div></section>
+    <section class="lh-sec"><h2 class="lh-h">Pick a vibe</h2>
+      <div class="lh-tiles">${VIBES.map((v, i) => `<a class="lh-tile ${i % 3 === 1 ? "gray" : ""}" href="#/shelf/${v.k}">${blob(v.shape, i % 3 === 1 ? "gray" : "red")}<span class="lh-tt">${esc(v.t)}</span><span class="lh-ts">${esc(v.s)}</span><span class="lh-go">${I.chev}</span></a>`).join("")}</div></section>
+    ${S.keys.tmdb ? (!ENG.quiz && !store.get("quizSkip", false) ? glowBanner({ t: "Teach the Ice Engine your taste", s: "Two minutes: services, cultures, eras and a few picks.", btn: "Take the quiz", href: "#/quiz", iced: true }) : hasTaste() ? glowBanner({ t: "Can't decide what to watch?", s: "Let the Ice Engine pick one for tonight.", btn: "✦ Pick for me", act: "pick-me", iced: true }) : "") : ""}
     ${HOME_SHELVES.map(s => shelfHTML(s.k, s.t, s.sub, s.noMore ? s.more || "" : `#/shelf/${s.k}`, s.ratio, true)).join("")}
-    <p class="attrib" style="text-align:center;margin:18px 0 0">Data from TMDB · Where-to-watch by JustWatch</p>
+    <p class="attrib lh-attr">Data from TMDB · Where to watch by JustWatch</p>
   </div></div>${tabbar("home")}`;
-  if (!S.keys.tmdb) { $(".tn").outerHTML = setupCard(); bindSetup(app); $$("[data-shelf]").forEach(x => x.remove()); return; }
+  if (!S.keys.tmdb) { $("#lh-dark").insertAdjacentHTML("afterbegin", setupCard()); bindSetup(app); $$("[data-shelf]").forEach(x => x.remove()); return; }
   genres().catch(() => {});
   tonightPicks().then(picks => {
-    const tr = $("#tn"); if (!tr) return;
-    if (!picks.length) { $(".tn").remove(); return; }
-    tr.innerHTML = picks.map(tonightCard).join("");
-    const dots = $("#tn-dots"); dots.innerHTML = picks.length > 1 ? picks.map((_, i) => `<i class="${i ? "" : "on"}"></i>`).join("") : "";
-    let t; tr.addEventListener("scroll", () => { clearTimeout(t); t = setTimeout(() => { const i = Math.round(tr.scrollLeft / tr.clientWidth); $$("i", dots).forEach((d, j) => d.classList.toggle("on", i === j)); }, 60); }, { passive: true });
-  }).catch(e => { const tn = $(".tn"); if (tn) tn.outerHTML = errorBox(e); });
+    if (!$("#lh-stat")) return;
+    picks = picks.filter(p => p.poster);
+    if (!picks.length) return;
+    LH_PICKS = picks; lhShow(0);
+    $("#lh-dots").innerHTML = picks.length > 1 ? picks.map((_, i) => `<button class="${i ? "" : "on"}" data-act="lh-pick" data-i="${i}" aria-label="Pick ${i + 1}"></button>`).join("") : "";
+  }).catch(() => {});
   HOME_SHELVES.forEach(s => { const sec = $(`[data-shelf="${s.k}"]`); lazy(sec, async () => { try { await genres().catch(() => {}); const list = (await shelfSrc(s)(1)).filter(it => s.k === "watchlist" || s.eng || !ENG.fb[keyOf(it)] || (ENG.fb[keyOf(it)].t === "snooze" && ENG.fb[keyOf(it)].until < Date.now())); fillRow(sec, list, s.mode || ""); if (list.length) shelfSeen(s.k); } catch (e) { sec.remove(); } }); });
-  refreshNextEpisodes().then(ch => { if (ch && $("#wk")) { $("#wk").innerHTML = weekStrip(); $("#wk-rail").innerHTML = weekRail(); } if (ch) fillTicker($("#ticker"), true); });
+  refreshNextEpisodes().then(ch => { if (ch && $("#lh-days")) $("#lh-days").innerHTML = lhDays(); if (ch) fillTicker($("#ticker"), true); });
   fillTicker($("#ticker"));
 }
+let LH_PICKS = [];
+function lhDays() {
+  const t = todayISO();
+  return [0, 1, 2, 3].map(o => {
+    const dk = addDays(t, o), rel = releasesOn(dk), d = dkDate(dk);
+    const dots = Array.from({ length: 4 }, (_, i) => { const r = rel[i]; return `<i class="${r ? (r.type === "tv" ? "tv" : "mv") : ""}"></i>`; }).join("");
+    return `<button class="lh-day ${o === 0 ? "today" : ""}" data-act="wk-day" data-day="${dk}"><span class="n num">${d.getDate()}</span><span class="dots">${dots}</span><span class="w">${o === 0 ? "today" : d.toLocaleDateString("en-IN", { weekday: "short" }).toLowerCase()}</span></button>`;
+  }).join("");
+}
+function lhShow(i) {
+  const p = LH_PICKS[i]; if (!p) return;
+  const ph = $("#lh-photo"), st = $("#lh-stat"); if (!ph || !st) return;
+  CARD_ITEMS[keyOf(p)] = p;
+  ph.href = st.href = routeOf(p);
+  const img = IMG(p.poster, "w500");
+  $(".lh-img", ph).style.backgroundImage = `url('${img}')`;
+  $(".lh-streak", ph).style.backgroundImage = `url('${IMG(p.poster, "w185")}')`;
+  let m = ""; try { if (hasTaste()) m = Math.round(matchOf(p).p * 100) + "% match"; } catch (e) {}
+  $(".t", st).textContent = p.title;
+  const rest = p.where || p.rt || [typeLbl(p.type), yearOf(p.date)].filter(Boolean).join(" · ");
+  $(".m", st).innerHTML = (m ? `<b>${m}</b>` : "") + (m && rest ? "<br>" : "") + esc(rest);
+  $$("#lh-dots button").forEach((b, j) => b.classList.toggle("on", j === i));
+}
+ACTS["lh-pick"] = a => lhShow(+a.dataset.i);
+ACTS["lh-down"] = () => { const d = $("#lh-dark"); if (d) window.scrollTo({ top: d.getBoundingClientRect().top + scrollY - 10, behavior: "smooth" }); };
 
 // keep next-episode dates for shows on your list fresh (cached 12h)
 let nextEpBusy = false;
@@ -2175,9 +2309,9 @@ let GB_ID = 0;
 function glowBanner(o) {
   const btn = o.href ? `<a class="gb-btn" href="${o.href}">${esc(o.btn)}</a>` : `<button class="gb-btn" data-act="${o.act}">${esc(o.btn)}</button>`;
   return `<section class="gbanner"><div class="gb-fade"></div>
-    <span class="gb-cup ${o.iced ? "iced" : ""}">${o.iced ? icedGlow() : cupGlow(o.steam >= 3 ? 3 : 2)}</span>
+    <span class="gb-cup ${o.iced ? "iced" : ""}">${o.iced ? icedGlow() : cupGlow(3)}</span>
     <h3>${esc(o.t)}</h3><p>${esc(o.s)}</p>
-    <svg class="gb-arrow" viewBox="0 0 90 70" fill="none" stroke="var(--accent-2)" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M8 4 C44 2 66 20 58 40 C52 54 36 60 16 60"/><path d="M26 52 L15 60 L26 67"/></svg>
+    ${o.arrow === false ? "" : `<svg class="gb-arrow" viewBox="0 0 90 70" fill="none" stroke="var(--accent-2)" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M8 4 C44 2 66 20 58 40 C52 54 36 60 16 60"/><path d="M26 52 L15 60 L26 67"/></svg>`}
     ${btn}</section>`;
 }
 // Pick for me: a weighted draw from the top of For You, with a reroll
@@ -2595,7 +2729,7 @@ async function vMore(app) {
   app.innerHTML = `<div class="page">${topbar("You")}<div class="screen" style="padding-top:4px">
   <div class="card" style="display:flex;align-items:center;gap:14px"><div class="avatar" style="width:56px;height:56px;font-size:20px">${esc((S.name || "?").slice(0, 1).toUpperCase())}</div><div><div style="font-size:20px">${esc(S.name)}</div><div class="label">On this phone · FreakO account coming soon</div></div></div>
   <div class="paperwrap"><div class="stats">${youStats(all, watched)}</div></div>
-  ${glowBanner({ t: "Your taste", s: ENG.quiz ? dnaLine() : "What the Ice Engine knows about you, and everything you've tuned.", btn: "Open", href: "#/taste", steam: 2 })}
+  ${glowBanner({ t: "Your taste", s: "What the Ice Engine knows about you.", btn: "Open", href: "#/taste", arrow: false })}
   <section class="shelf"><div class="section-title"><div>Your verdicts</div></div><div class="glow-row">${VERDICTS.map((v, i) => `<div class="glow vcount ${i >= 2 ? "" : "gray"}" style="flex-basis:132px;height:164px"><span class="vcup">${cupGlow(i, i < 2)}</span><div class="gt">${esc(v.n)}</div><div><div style="font-size:30px;font-weight:300;line-height:1">${vc[i]}</div><div class="gb">${esc(v.d)}</div></div></div>`).join("")}</div></section>
   <div class="card"><h2>Appearance</h2><div class="seg" id="theme">${[["system", "System"], ["dark", "Dark"], ["light", "Light"]].map(([k, n]) => `<button data-k="${k}" aria-pressed="${S.theme === k}">${n}</button>`).join("")}</div><p class="attrib">System follows your phone's dark or light setting.</p></div>
   <details class="card fold"><summary><h2>Data keys <small>TMDB, OMDb, proxy</small></h2></summary>
@@ -2898,6 +3032,11 @@ ACTS["shelf-menu"] = a => {
     ${PINNED_TOP.includes(k) ? "" : `<button class="lrow" data-act="sh-pin" data-k="${esc(k)}"><div class="tx"><b>${pinned ? "Unpin" : "Pin near the top"}</b><span>${pinned ? "Let Home place it again" : "Always show it early"}</span></div><span class="end">${I.chev}</span></button>`}
     <button class="lrow" data-act="sh-hide" data-k="${esc(k)}" data-t="${esc(t)}"><div class="tx"><b>Hide from Home</b><span>Bring it back any time in You → Your taste</span></div><span class="end">${I.close}</span></button></div>`);
 };
+// hold a shelf title for its options (pin, hide)
+(() => { let t = null; const start = e => { const h = e.target.closest("[data-hold-k]"); if (!h) return; t = setTimeout(() => { navigator.vibrate && navigator.vibrate(12); ACTS["shelf-menu"]({ dataset: { k: h.dataset.holdK, t: h.dataset.holdT } }); }, 480); };
+  const stop = () => clearTimeout(t);
+  document.addEventListener("touchstart", start, { passive: true }); ["touchend", "touchmove", "touchcancel"].forEach(ev => document.addEventListener(ev, stop, { passive: true }));
+  document.addEventListener("contextmenu", e => { const h = e.target.closest("[data-hold-k]"); if (!h) return; e.preventDefault(); stop(); ACTS["shelf-menu"]({ dataset: { k: h.dataset.holdK, t: h.dataset.holdT } }); }); })();
 ACTS["sh-pin"] = a => { const k = a.dataset.k; ENG.pins = ENG.pins.includes(k) ? ENG.pins.filter(x => x !== k) : [...ENG.pins, k]; saveEng.shelves(); closeSheet(); route(); };
 ACTS["sh-hide"] = a => {
   const k = a.dataset.k, generic = k.replace(/-.*/, "-*");
