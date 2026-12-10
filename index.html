@@ -662,6 +662,29 @@ label.lbl { display: block; font-size: 13px; font-weight: 500; color: var(--mute
 .dna-use p { font-size: 14.5px; line-height: 1.5; margin: 0 0 10px; }
 .dna-card { display: block; text-decoration: none; color: inherit; }
 
+/* ---------- glow banner ---------- */
+.gbanner { position: relative; height: 206px; margin: 62px 0 18px; border-radius: 30px; background: #131415; color: #fff; box-shadow: inset 0 0 0 1px rgba(255,255,255,.06); }
+.gb-fade { position: absolute; inset: 0; border-radius: 30px; overflow: hidden; }
+.gb-fade::after { content: ""; position: absolute; right: 0; top: 0; bottom: 0; width: 62%; background: linear-gradient(90deg, rgba(19,20,21,0) 0%, rgba(120,10,16,.55) 55%, rgba(150,16,22,.75) 100%); }
+.gb-cup { position: absolute; right: -6px; top: -58px; width: 210px; height: 250px; overflow: visible; pointer-events: none; }
+.gb-st { animation: gbsteam 3.2s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 100%; }
+@keyframes gbsteam { 0%, 100% { opacity: .55; transform: translateY(4px); } 50% { opacity: 1; transform: translateY(-5px); } }
+.gbanner h3 { position: absolute; left: 22px; top: 28px; margin: 0; font-weight: 400; font-size: 24px; line-height: 1.15; letter-spacing: -0.01em; max-width: 200px; }
+.gbanner p { position: absolute; left: 22px; top: 92px; margin: 0; font-size: 13.5px; line-height: 1.4; color: rgba(255,255,255,.62); max-width: 170px; }
+.gb-arrow { position: absolute; left: 150px; top: 112px; width: 74px; height: 58px; }
+.gb-btn { position: absolute; left: 22px; bottom: 20px; height: 40px; padding: 0 18px; border-radius: 999px; background: #fff; color: #111; border: 0; font: inherit; font-size: 14.5px; display: inline-flex; align-items: center; text-decoration: none; }
+.gb-btn:active { transform: scale(.97); }
+@media (prefers-reduced-motion: reduce) { .gb-st { animation: none; } }
+.pick-sheet { display: flex; flex-direction: column; gap: 14px; }
+.pk-poster { width: 46%; aspect-ratio: 2/3; border-radius: 18px; overflow: hidden; background: var(--surface-2); margin: 4px auto 0; box-shadow: 0 20px 50px rgba(0,0,0,.4); }
+.pk-poster img { width: 100%; height: 100%; object-fit: cover; opacity: 1; }
+.pk-tx { text-align: center; }
+.pk-tx .kicker { font-size: 12.5px; color: var(--accent-2); letter-spacing: .04em; }
+.pk-tx h3 { margin: 6px 0 4px; font-size: 24px; font-weight: 400; }
+.pk-tx .why-line { justify-content: center; }
+.pk-actions { display: flex; gap: 10px; }
+.pk-actions .btn { flex: 1; justify-content: center; }
+
 </style>
 </head>
 <body>
@@ -1457,7 +1480,7 @@ async function vHome(app) {
   <div class="ticker" id="ticker" aria-label="Coming soon"><div class="tk-track"></div></div>
   <div class="screen">
     ${importBanner()}
-    ${!ENG.quiz && !store.get("quizSkip", false) && S.keys.tmdb ? `<a class="banner taste-banner" href="#/quiz"><b class="tb-t">Take the taste quiz</b><span class="tb-s">Two minutes: your services, film cultures, eras and a few “this or that” picks. The Ice Engine builds your cinema DNA from it.</span><span class="tb-cup">${ESPRESSO_CUP}</span></a>` : ""}
+    ${S.keys.tmdb ? (!ENG.quiz && !store.get("quizSkip", false) ? glowBanner({ t: "Teach the Ice Engine your taste", s: "Two minutes: services, film cultures, eras and a few “this or that” picks.", btn: "Take the quiz", href: "#/quiz", steam: 2 }) : hasTaste() ? glowBanner({ t: "Can't decide what to watch?", s: "Let the Ice Engine pick one for tonight.", btn: "✦ Pick for me", act: "pick-me", steam: 3 }) : "") : ""}
     <section class="shelf"><div class="section-title"><div>Pick a vibe<small>Tell Espresso how you feel tonight.</small></div></div>
       <div class="glow-row">${VIBES.map((v, i) => `<a class="glow ${i % 2 ? "gray" : ""}" href="#/shelf/${v.k}">${blob(v.shape, i % 2 ? "gray" : "red")}<span class="chev">${I.chev}</span><div><div class="gt">${esc(v.t)}</div></div><div class="gb">${esc(v.s)}</div></a>`).join("")}</div></section>
     ${HOME_SHELVES.map(s => shelfHTML(s.k, s.t, s.sub, s.noMore ? s.more || "" : `#/shelf/${s.k}`, s.ratio, true)).join("")}
@@ -1877,6 +1900,51 @@ ACTS.awards = async () => {
       `<p class="attrib" style="margin-top:14px">Source: Wikidata, the open database behind Wikipedia. New wins can take a few days to appear.</p>`;
   } catch (e) { if (body()) body().innerHTML = `<p class="label">Couldn't reach Wikidata right now. IMDb has the full list.</p>`; }
 };
+// ---------- glow banner: the cup breaking out of a dark card ----------
+let GB_ID = 0;
+function glowBanner(o) {
+  const id = ++GB_ID, n = o.steam || 0;
+  const wisps = ["M112 150 C96 126 128 112 112 84 C102 66 118 54 112 40", "M150 150 C134 120 166 104 150 72 C140 52 156 40 150 24", "M188 150 C172 126 204 112 188 84 C178 66 194 54 188 40"].filter((_, i) => n === 3 || (n === 2 && i !== 1) || (n === 1 && i === 1));
+  const btn = o.href ? `<a class="gb-btn" href="${o.href}">${esc(o.btn)}</a>` : `<button class="gb-btn" data-act="${o.act}">${esc(o.btn)}</button>`;
+  return `<section class="gbanner"><div class="gb-fade"></div>
+    <svg class="gb-cup" viewBox="0 0 300 340" aria-hidden="true"><defs>
+      <radialGradient id="gbg${id}" cx="50%" cy="70%" r="62%"><stop offset="0" stop-color="#7a0b10"/><stop offset=".45" stop-color="#E0353D"/><stop offset="1" stop-color="#FBC3C5"/></radialGradient>
+      <filter id="gbf${id}" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="10"/></filter>
+      <filter id="gbs${id}" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="9"/></filter></defs>
+      <g filter="url(#gbs${id})" opacity=".85">${wisps.map((d, i) => `<path class="gb-st" style="animation-delay:${i * .6}s" d="${d}" stroke="#FBC3C5" stroke-width="16" fill="none" stroke-linecap="round"/>`).join("")}</g>
+      <g filter="url(#gbf${id})"><path fill="url(#gbg${id})" d="M62 168 L238 168 L238 186 C282 186 284 244 234 248 C226 292 196 316 150 316 C104 316 74 292 66 248 L62 168 Z"/></g>
+    </svg>
+    <h3>${esc(o.t)}</h3><p>${esc(o.s)}</p>
+    <svg class="gb-arrow" viewBox="0 0 90 70" fill="none" stroke="var(--accent-2)" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M8 4 C44 2 66 20 58 40 C52 54 36 60 16 60"/><path d="M26 52 L15 60 L26 67"/></svg>
+    ${btn}</section>`;
+}
+// Pick for me: a weighted draw from the top of For You, with a reroll
+let PICK = { list: [], seen: new Set() };
+ACTS["pick-me"] = async () => {
+  openSheet(`<div id="pick-body" class="pick-sheet"><p class="label">The Ice Engine is choosing…</p></div>`);
+  try {
+    if (!PICK.list.length) PICK.list = (await forYou()).filter(x => x.poster);
+    if (!PICK.list.length) PICK.list = items(await tmdb("/trending/all/week"), null).filter(x => x.poster);
+    showPick();
+  } catch (e) { const b = $("#pick-body"); if (b) b.innerHTML = `<p class="label">Couldn't pick right now. Try again in a moment.</p>`; }
+};
+function showPick() {
+  const pool = PICK.list.filter(x => !PICK.seen.has(keyOf(x)) && !inLib(x)).slice(0, 8);
+  if (!pool.length) { PICK.seen.clear(); return showPick(); }
+  // earlier in the ranking = likelier, but never certain
+  const w = pool.map((_, i) => Math.exp(-i / 3)), tot = w.reduce((a, b) => a + b, 0);
+  let r = Math.random() * tot, it = pool[0];
+  for (let i = 0; i < pool.length; i++) { r -= w[i]; if (r <= 0) { it = pool[i]; break; } }
+  PICK.seen.add(keyOf(it)); CARD_ITEMS[keyOf(it)] = it;
+  const b = $("#pick-body"); if (!b) return;
+  b.innerHTML = `<div class="pk-poster">${imgTag(IMG(it.poster, "w500"), it.title)}</div>
+    <div class="pk-tx"><div class="kicker">✦ Tonight's pick</div><h3>${esc(it.title)}</h3>
+    <p class="sub">${esc([yearOf(it.date), typeLbl(it.type), it.match ? it.match + "% match" : ""].filter(Boolean).join(" · "))}</p>
+    ${it.why ? `<p class="why-line">${I.spark}${esc(it.why)}</p>` : ""}</div>
+    <div class="pk-actions"><a class="btn white" href="${routeOf(it)}" data-act="close-sheet-go">Open</a><button class="btn ghost" data-act="pick-again">Another one</button></div>`;
+}
+ACTS["pick-again"] = () => showPick();
+ACTS["close-sheet-go"] = a => { closeSheet(); location.hash = a.getAttribute("href"); };
 ACTS["tune-title"] = () => { const it = TITLE_CTX.it; CARD_ITEMS[keyOf(it)] = it; tuneSheet(keyOf(it), null); };
 ACTS.trailer = () => { const t = TITLE_CTX && TITLE_CTX.trailer; if (t) playSheet(t.key, t.name); };
 ACTS["play-vid"] = a => playSheet(a.dataset.key, a.dataset.name);
