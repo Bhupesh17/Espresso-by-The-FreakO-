@@ -549,6 +549,24 @@ label.lbl { display: block; font-size: 13px; font-weight: 500; color: var(--mute
 .tk-star { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 8px var(--accent); flex-shrink: 0; }
 .src-link { display: inline-block; margin-top: 6px; font-size: 13px; font-weight: 500; color: var(--accent-2); text-decoration: none; }
 
+/* ---------- awards ---------- */
+.award-btn { width: 100%; text-align: left; border: 0; font: inherit; color: inherit; cursor: pointer; }
+.award-btn:active { transform: scale(.985); }
+.aw-more { float: right; display: inline-flex; align-items: center; gap: 2px; font-size: 13px; opacity: .85; }
+.aw-more svg { width: 14px; height: 14px; }
+.src-link { white-space: nowrap; }
+.aw-sum { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 4px 0 18px; }
+.aw-sum div { background: var(--surface-2); border-radius: 18px; padding: 12px 14px; }
+.aw-sum b { display: block; font-size: 26px; font-weight: 400; }
+.aw-sum span { font-size: 12.5px; color: var(--muted); }
+.aw-g { margin-bottom: 16px; }
+.aw-g h4 { font-size: 15px; font-weight: 600; margin: 0 0 8px; }
+.aw-row { display: flex; gap: 12px; align-items: flex-start; padding: 10px 0; border-top: 1px solid var(--line-soft); }
+.aw-badge { flex-shrink: 0; font-size: 11px; font-weight: 600; letter-spacing: .02em; padding: 4px 9px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); margin-top: 1px; }
+.aw-row.won .aw-badge { background: var(--accent); border-color: var(--accent); color: #fff; }
+.aw-tx b { display: block; font-size: 14.5px; font-weight: 500; line-height: 1.35; }
+.aw-tx span { font-size: 12.5px; color: var(--muted); }
+
 </style>
 </head>
 <body>
@@ -1489,7 +1507,8 @@ async function vTitle(app, type, id) {
   if (imdbId) omdb(imdbId).then(o => {
     if (!o || TITLE_CTX !== ctx) return;
     $("#scores").innerHTML = scoreCards(d, o);
-    if (o.Awards && o.Awards !== "N/A") $("#award").innerHTML = `<div class="stats"><div class="stat glowcard" style="min-height:112px"><div class="k">Awards</div><div class="v" style="font-size:22px">${esc(o.Awards)}</div><span class="orbit"></span></div></div>`;
+    if (o.Awards && o.Awards !== "N/A") $("#award").innerHTML = `<div class="stats"><button class="stat glowcard award-btn" data-act="awards" style="min-height:112px"><div class="k">Awards <span class="aw-more">See all ${I.chev}</span></div><div class="v" style="font-size:22px">${esc(o.Awards)}</div><span class="orbit"></span></button></div>`;
+    if (TITLE_CTX) TITLE_CTX.awardsLine = o.Awards;
     const bo = $("#info-bo"); if (bo && o.BoxOffice && o.BoxOffice !== "N/A") bo.textContent = o.BoxOffice + " (US)";
   });
 }
@@ -1504,7 +1523,7 @@ function scoreCards(d, o) {
   // OMDb lags behind on new releases: when a score is missing, link straight to the source
   const q = encodeURIComponent(d.title || d.name || "");
   const imdbId = (d.external_ids || {}).imdb_id || d.imdb_id || "";
-  const miss = (label, url) => S.keys.omdb && o ? `<div class="v" style="font-size:15px;color:var(--muted-d)">Not on OMDb yet</div><a class="src-link" href="${url}" target="_blank" rel="noopener">Check ${label} ↗</a>` : em(empty);
+  const miss = (label, url) => S.keys.omdb && o ? `<div class="v" style="font-size:15px;color:var(--muted-d)">Not on OMDb yet</div><a class="src-link" href="${url}" target="_blank" rel="noopener" aria-label="Open ${label}">Open site ↗</a>` : em(empty);
   return `<div class="stat"><div><div class="k">TMDB users</div><div class="v num">${tm}<span class="unit">%</span></div><div class="x">${(d.vote_count || 0).toLocaleString("en-IN")} votes</div></div>${dotMatrix(tm / 100, 40)}</div>
   <div class="stat"><div><div class="k">IMDb</div>${imdb ? `<div class="v num">${imdb}<span class="unit">/ 10</span></div>` : (o && imdbId ? `<div class="v" style="font-size:15px;color:var(--muted-d)">Not rated yet</div><a class="src-link" href="https://www.imdb.com/title/${imdbId}/" target="_blank" rel="noopener">Open IMDb ↗</a>` : em(empty))}</div>${wave(imdb ? +imdb / 10 : 0)}</div>
   <div class="stat"><div><div class="k">Rotten Tomatoes</div>${rt ? `<div class="v num">${esc(rt.replace("%", ""))}<span class="unit">%</span></div>` : miss("Rotten Tomatoes", `https://www.rottentomatoes.com/search?search=${q}`)}</div>${lineTo(rt ? parseInt(rt) / 100 : 0)}</div>
@@ -1571,6 +1590,55 @@ ACTS["t-status"] = a => {
 function playSheet(key, name) {
   openSheet(`<h3>${esc(name)}</h3><div style="aspect-ratio:16/9;border-radius:18px;overflow:hidden;background:#000"><iframe src="https://www.youtube-nocookie.com/embed/${esc(key)}?autoplay=1&rel=0" style="width:100%;height:100%;border:0" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div><a class="btn ghost block" href="https://www.youtube.com/watch?v=${esc(key)}" target="_blank" rel="noopener">Open in YouTube</a>`);
 }
+// ---------- awards in detail (Wikidata: free, open, browser-friendly) ----------
+async function wikiAwards(imdbId) {
+  const ck = store.get("aw:" + imdbId);
+  if (ck && Date.now() - ck.t < 7 * 864e5) return ck.d;
+  const q = `SELECT ?kind ?awardLabel ?time ?eventLabel ?whoLabel WHERE {
+    ?film wdt:P345 "${imdbId}".
+    { ?film p:P166 ?st. ?st ps:P166 ?award. BIND("won" AS ?kind) } UNION { ?film p:P1411 ?st. ?st ps:P1411 ?award. BIND("nom" AS ?kind) }
+    OPTIONAL { ?st pq:P585 ?time } OPTIONAL { ?st pq:P805 ?event } OPTIONAL { ?st pq:P1346 ?who } OPTIONAL { ?st pq:P2453 ?who }
+    SERVICE wikibase:label { bd:serviceParam wikibase:language "en". } }`;
+  const r = await fetch("https://query.wikidata.org/sparql?format=json&query=" + encodeURIComponent(q), { headers: { Accept: "application/sparql-results+json" } });
+  if (!r.ok) throw new Error("wikidata " + r.status);
+  const j = await r.json();
+  const rows = j.results.bindings.map(b => ({ won: b.kind.value === "won", award: b.awardLabel?.value || "", year: b.time ? b.time.value.slice(0, 4) : "", event: b.eventLabel?.value || "", who: b.whoLabel?.value || "" }))
+    .filter(x => x.award && !/^Q\d+$/.test(x.award));
+  // one line per award+category; collect names
+  const m = new Map();
+  rows.forEach(x => { const k = (x.won ? "W" : "N") + "|" + x.award + "|" + x.year; const e = m.get(k) || { ...x, people: [] }; if (x.who && !/^Q\d+$/.test(x.who) && !e.people.includes(x.who)) e.people.push(x.who); if (!e.event && x.event) e.event = x.event; m.set(k, e); });
+  // a win also listed as a nomination: keep the win
+  const list = [...m.values()].filter(x => x.won || ![...m.values()].some(y => y.won && y.award === x.award && (!x.year || !y.year || y.year === x.year)));
+  store.set("aw:" + imdbId, { t: Date.now(), d: list });
+  return list;
+}
+function awardGroup(name) {
+  const n = name.replace(/^(\d+(st|nd|rd|th) )/, "");
+  const m = n.match(/^(.*?)\s+(?:for|–|-)\s+(.*)$/i);
+  return m ? { group: m[1].replace(/ Award$/, " Awards").replace(/Academy Awards?$/, "Academy Awards (Oscars)"), cat: m[2] } : { group: n, cat: "" };
+}
+ACTS.awards = async () => {
+  const ctx = TITLE_CTX; if (!ctx) return;
+  const imdbId = ctx.imdbId;
+  const head = `<h3>Awards</h3><p class="sub">${esc(ctx.awardsLine || "")}</p>`;
+  const imdbLink = imdbId ? `<a class="btn white block" style="margin-top:16px" href="https://www.imdb.com/title/${imdbId}/awards/" target="_blank" rel="noopener">Full list on IMDb ↗</a>` : "";
+  openSheet(`${head}<div id="aw-body"><p class="label">Loading the awards…</p></div>${imdbLink}`);
+  const body = () => $("#aw-body");
+  if (!imdbId) { body().innerHTML = `<p class="label">No IMDb link for this title, so the award details can't be looked up.</p>`; return; }
+  try {
+    const list = await wikiAwards(imdbId);
+    if (!body()) return;
+    if (!list.length) { body().innerHTML = `<p class="label">Wikidata doesn't list the individual awards for this title yet. IMDb has the full list.</p>`; return; }
+    const groups = new Map();
+    list.forEach(x => { const g = awardGroup(x.award); const arr = groups.get(g.group) || []; arr.push({ ...x, cat: g.cat || x.award }); groups.set(g.group, arr); });
+    const won = list.filter(x => x.won).length, nom = list.length - won;
+    const order = [...groups.entries()].sort((a, b) => b[1].filter(x => x.won).length - a[1].filter(x => x.won).length || b[1].length - a[1].length);
+    body().innerHTML = `<div class="aw-sum"><div><b>${won}</b><span>Won</span></div><div><b>${nom}</b><span>Nominated</span></div><div><b>${groups.size}</b><span>Award bodies</span></div></div>` +
+      order.map(([g, arr]) => `<div class="aw-g"><h4>${esc(g)}</h4>${arr.sort((a, b) => (b.won - a.won) || (a.year || "").localeCompare(b.year || "")).map(x => `
+        <div class="aw-row ${x.won ? "won" : ""}"><span class="aw-badge">${x.won ? "Won" : "Nominated"}</span><div class="aw-tx"><b>${esc(x.cat)}</b><span>${esc([x.year || (x.event.match(/\d{4}/) || [""])[0], x.event && !/^Q\d+$/.test(x.event) ? x.event : "", x.people.slice(0, 3).join(", ")].filter(Boolean).join(" · "))}</span></div></div>`).join("")}</div>`).join("") +
+      `<p class="attrib" style="margin-top:14px">Source: Wikidata, the open database behind Wikipedia. New wins can take a few days to appear.</p>`;
+  } catch (e) { if (body()) body().innerHTML = `<p class="label">Couldn't reach Wikidata right now. IMDb has the full list.</p>`; }
+};
 ACTS["tune-title"] = () => { const it = TITLE_CTX.it; CARD_ITEMS[keyOf(it)] = it; tuneSheet(keyOf(it), null); };
 ACTS.trailer = () => { const t = TITLE_CTX && TITLE_CTX.trailer; if (t) playSheet(t.key, t.name); };
 ACTS["play-vid"] = a => playSheet(a.dataset.key, a.dataset.name);
