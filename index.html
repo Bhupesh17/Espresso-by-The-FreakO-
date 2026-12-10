@@ -694,7 +694,7 @@ label.lbl { display: block; font-size: 13px; font-weight: 500; color: var(--mute
 :root { --r-card: 28px; --r-tile: 30px; --edge: inset 0 0 0 1px rgba(255,255,255,.07); --sheen: linear-gradient(165deg, rgba(255,255,255,.055), rgba(255,255,255,0) 38%); --dotgrid: rgba(255,255,255,.05); }
 [data-theme="light"] { --edge: inset 0 0 0 1px rgba(27,29,31,.06); --sheen: linear-gradient(165deg, rgba(255,255,255,.7), rgba(255,255,255,0) 40%); --dotgrid: rgba(27,29,31,.07); }
 body { font-size: 16px; background-image: radial-gradient(circle, var(--dotgrid) 1px, transparent 1.4px); background-size: 22px 22px; background-attachment: fixed; }
-html, body { overflow-x: hidden; }
+#app { overflow-x: clip; }
 
 /* type: 40 page · 22 section · 16 body · 14 small */
 .topbar h1, .panel h1 { font-size: 40px; letter-spacing: -0.03em; }
