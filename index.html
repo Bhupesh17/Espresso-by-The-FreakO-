@@ -986,6 +986,9 @@ textarea.input.imp-ta { min-height: 160px; height: 160px; margin-top: 10px; font
 .talk-card.ask { align-items: flex-start; padding: 18px; } .talk-card.ask > div { flex: 1; } .talk-card.ask b { font-size: 18px; font-weight: 400; margin-bottom: 6px; } .talk-card.ask small { display: block; line-height: 1.5; }
 .tk-b { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 16px; } .tk-auto { margin-top: 14px; }
 #talk-pill.auto { left: auto; right: 16px; transform: none; opacity: .94; } #talk-pill.auto button { padding: 9px 13px; font-size: 13px; } #talk-pill.auto button + button { padding-left: 0; }
+.mic-ask i { width: 72px; height: 72px; margin: 4px 0 18px; border-radius: 50%; display: grid; place-items: center; background: var(--accent); color: #fff; } .mic-ask i svg { width: 30px; height: 30px; }
+.mic-ask p { margin: 0 0 14px; font-size: 16px; line-height: 1.45; } .mic-ask ul, .mic-l { margin: 0 0 20px; padding-left: 20px; color: var(--muted); font-size: 14.5px; line-height: 1.5; } .mic-ask li, .mic-l li { margin-bottom: 9px; } .mic-l { font-size: 16px; color: var(--ink); }
+.mic-ask h3 { margin-bottom: 10px; }
 
 </style>
 </head>
@@ -3721,7 +3724,7 @@ async function vMore(app) {
     <button class="lrow" data-act="reimport"><div class="tx"><b>Import Keep list again</b><span>${S.imp.done ? `Last run: ${S.imp.ok || 0} added, ${S.imp.review || 0} to review` : "Not imported yet"}</span></div><span class="end">${I.chev}</span></button>
     <a class="lrow" href="#/review"><div class="tx"><b>Needs your pick</b><span>${S.review.length} from the import</span></div><span class="end">${I.chev}</span></a></div>
   <details class="card fold"><summary><h2>Reports & requests <small>${S.reports.length + S.requests.length || "None yet"}</small></h2></summary>${reqs.map(x => `<div class="lrow"><div class="tx"><b>${esc(x.b)}</b><span>${esc(x.a)}${x.c ? " · " + esc(x.c) : ""}</span></div></div>`).join("") || `<p class="label">Nothing yet.</p>`}</details>
-  <div style="text-align:center;padding:10px 0 0">${WM()}<p class="attrib">by The FreakO · draft 17 · Ice Engine v6.1<br>This product uses the TMDB API but is not endorsed or certified by TMDB. Streaming data by JustWatch. Ratings via OMDb. Crowd learning: Letterboxd Ratings by Titouan Mokrani (CC BY-NC 4.0, non-commercial), MovieLens by GroupLens, and Trakt.</p></div>
+  <div style="text-align:center;padding:10px 0 0">${WM()}<p class="attrib">by The FreakO · draft 18 · Ice Engine v6.1<br>This product uses the TMDB API but is not endorsed or certified by TMDB. Streaming data by JustWatch. Ratings via OMDb. Crowd learning: Letterboxd Ratings by Titouan Mokrani (CC BY-NC 4.0, non-commercial), MovieLens by GroupLens, and Trakt.</p></div>
   </div></div>${tabbar("more")}`;
   bindSetup(app);
   ACTS["save-name"] = () => { S.name = $("#nm").value.trim() || "You"; store.set("name", S.name); toast("Saved"); vMore(app); };
@@ -5116,8 +5119,10 @@ function talkHear(text) {
 }
 const talkAllowed = () => store.get("talkauto", "") === "yes";
 // allowed once: start by itself, unless something else needs the sound, you paused it, or the talking sheet is in charge
-function talkAuto() {
-  if (!talkAllowed() || TALK.on || TALK.paused || document.hidden || $("#talk-box") || $("#sheet-host iframe")) return;
+async function talkAuto() {
+  const no = () => !talkAllowed() || TALK.on || TALK.paused || document.hidden || $("#talk-box") || $("#sheet-host iframe") || $(".mic-ask");
+  if (no()) return; const st = await micState();          // only once the phone itself has said yes
+  if (no() || (st && st !== "granted")) return;
   talkStart(true);
 }
 function talkStart(auto) {
@@ -5134,7 +5139,7 @@ function talkStart(auto) {
     const r = TALK.rec = new R(); r.lang = talkLang(); r.interimResults = true; r.continuous = !android; r.maxAlternatives = 3;
     const t0 = Date.now();
     r.onresult = async ev => {
-      TALK.heard = Date.now();
+      TALK.heard = Date.now(); TALK.why = "";
       TALK.fails = 0; let live = ""; await talkIndex();
       for (let i = ev.resultIndex; i < ev.results.length; i++) {
         const x = ev.results[i];
@@ -5147,10 +5152,11 @@ function talkStart(auto) {
       TALK.live = live.trim(); talkPaint();
     };
     r.onerror = e => {
-      if (e.error === "not-allowed" || e.error === "service-not-allowed") { if (e.error === "not-allowed" && !TALK.auto) store.set("talkauto", ""); TALK.paused = true; TALK.err = "The microphone is blocked. Allow it in Chrome's site settings, then try again."; talkStop(); }
-      else if (e.error === "audio-capture") { TALK.err = "No microphone found, or another app is using it."; talkStop(); }
-      else if (e.error === "network") { TALK.err = "Speech needs the internet, and it couldn't connect."; talkStop(); }
-      else if (e.error === "language-not-supported") { TALK.err = "This phone can't listen in that language. Try the other one."; talkStop(); }
+      const k = { "not-allowed": "blocked", "service-not-allowed": "speech", "audio-capture": "busy", network: "network" }[e.error];
+      if (e.error === "language-not-supported") { TALK.err = "This phone can't listen in that language. Try the other one."; return talkStop(); }
+      if (!k) return;
+      const au = TALK.auto; TALK.paused = true; TALK.err = MIC_WHY[k][0]; TALK.why = k; talkStop();
+      micState().then(st => { if (k === "blocked" && st === "granted") TALK.why = "speech"; talkCard(); if (!au || Date.now() - t0 < 4000) micHelp(TALK.why); });
     };
     // phones end each listen after a pause, so start the next one, but never in a tight loop
     r.onend = () => { if (!TALK.on || TALK.rec !== r) return;
@@ -5174,7 +5180,7 @@ function talkHome() {
   let s = $('[data-shelf="talk"]'); if (!s) { c.insertAdjacentHTML("afterend", shelfHTML("talk", "You were talking about", "What you named, then films like it.", "", undefined, true)); s = $('[data-shelf="talk"]'); }
   talkShelf().then(l => { if (s.isConnected) fillRow(s, l, ""); }).catch(() => {});
 }
-document.addEventListener("visibilitychange", () => { if (document.hidden) { if (TALK.on) talkStop(); } else { TALK.paused = false; setTimeout(talkAuto, 400); } });   // never listens in the background
+document.addEventListener("visibilitychange", () => { if (document.hidden) { if (TALK.on) talkStop(); } else { TALK.paused = false; setTimeout(async () => { if (talkAllowed() && (await micState()) !== "denied") { if (TALK.why) { TALK.why = ""; talkCard(); } talkAuto(); } }, 400); } });   // never listens in the background
 document.addEventListener("pointerdown", () => { if (talkAllowed() && !TALK.on) setTimeout(talkAuto, 300); }, { passive: true });
 // the red pill: on every screen while it's listening
 function talkPill() {
@@ -5200,17 +5206,63 @@ ACTS.talk = () => {
   if (TALK.on && TALK.auto) { TALK.auto = false; TALK.left = TALK_SECS; }
   talkPaint();
 };
-ACTS["talk-mic"] = () => TALK.on ? talkStop() : talkStart();
+ACTS["talk-mic"] = async () => { if (TALK.on) return talkStop(); const why = await micAsk(); if (why) return micHelp(why); talkStart(); };
 ACTS["talk-stop"] = () => { const au = TALK.auto; if (au) TALK.paused = true; talkStop(); if (au) toast("Paused until you open Espresso again"); };
-ACTS["talk-yes"] = () => { store.set("talkauto", "yes"); TALK.paused = false; closeSheet(); talkCard(); talkStart(true); if (TALK.err) { store.set("talkauto", ""); toast(TALK.err); talkCard(); } };
-ACTS["talk-no"] = () => { store.set("talkauto", "no"); talkCard(); };
+// what the browser says about the microphone: "granted", "prompt" (not asked yet), "denied", or "" when it won't say
+const micState = async () => { try { return (await navigator.permissions.query({ name: "microphone" })).state; } catch (e) { return ""; } };
+// ask for the microphone itself first: this is what makes the phone show its Allow box every time it's needed
+async function micAsk() {
+  if (location.protocol !== "https:" && location.hostname !== "localhost") return "file";
+  if (!(window.SpeechRecognition || window.webkitSpeechRecognition) || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return "browser";
+  try { const s = await navigator.mediaDevices.getUserMedia({ audio: true }); s.getTracks().forEach(t => t.stop()); await new Promise(r => setTimeout(r, 350)); return ""; }
+  catch (e) {
+    if (e.name === "NotFoundError") return "none"; if (e.name === "NotReadableError" || e.name === "AbortError") return "busy";
+    return (await micState()) === "prompt" ? "closed" : "blocked";
+  }
+}
+const MIC_WHY = {
+  file: ["Open your live site", ["The microphone doesn't work on a file opened from the phone.", "Open Espresso from its web address in Chrome."]],
+  browser: ["Open Espresso in Chrome", ["This browser can't listen. That includes pages opened inside WhatsApp or Instagram.", "Tap the three dots, choose Open in Chrome, and try again."]],
+  none: ["No microphone found", ["Unplug or disconnect any headset, then try again."]],
+  busy: ["Another app is using the microphone", ["Close calls, recorders and voice assistants, then try again."]],
+  closed: ["The question was closed", ["Tap Try again, then choose Allow while visiting the site."]],
+  blocked: ["Chrome is blocking the microphone", ["Tap the icon to the left of the web address, then Permissions, then Microphone, and choose Allow.", "No Microphone there? Open the phone's Settings, then Apps, Chrome, Permissions, Microphone, and allow it.", "Come back here and tap Try again."]],
+  speech: ["The phone's speech service is off", ["Check that the Google app is installed and switched on, and is allowed to use the microphone.", "Then tap Try again."]],
+  network: ["Couldn't reach the speech service", ["Turning speech into words needs the internet. Check your connection and try again."]]
+};
+function micHelp(k) {
+  TALK.why = k; const [t, l] = MIC_WHY[k] || MIC_WHY.blocked; talkCard();
+  openSheet(`<h3>${esc(t)}</h3><ol class="mic-l">${l.map(x => `<li>${esc(x)}</li>`).join("")}</ol><div class="sh-btns"><button class="btn white" data-act="talk-yes">Try again</button><button class="btn ghost" data-act="talk-no">Not now</button></div>`);
+}
+ACTS["talk-yes"] = async a => {
+  if (a) { a.disabled = true; a.textContent = "Asking…"; }
+  if (TALK.on) talkStop();
+  const why = await micAsk();
+  if (why) return micHelp(why);
+  store.set("talkauto", "yes"); TALK.why = ""; TALK.paused = false; closeSheet(); talkCard(); talkStart(true);
+};
+// asked when Espresso opens, like an app does the first time
+async function talkOpen() {
+  const v = store.get("talkauto", ""); if (v === "no") return;
+  const st = await micState();
+  if (v === "yes" && (st === "granted" || st === "")) return talkAuto();
+  if (v === "yes" && st === "denied") { TALK.why = "blocked"; TALK.paused = true; return talkCard(); }
+  if ($("#sheet-host").children.length || !location.hash.replace("#/", "").match(/^(home)?$/)) return;
+  openSheet(`<div class="mic-ask"><i>${I.mic}</i><h3>Let Espresso hear what you're talking about?</h3><p>Mention a film while Espresso is open, and it shows up on Home with others like it.</p>
+    <ul><li>A red mark shows whenever it's listening, and it stops when you leave.</li><li>Chrome sends the sound to Google to turn it into words. Espresso keeps only film names, for a day.</li><li>Tell the people around you that it's on.</li></ul>
+    <div class="sh-btns"><button class="btn white" data-act="talk-yes">Allow</button><button class="btn ghost" data-act="talk-no">Not now</button></div></div>`);
+}
+ACTS["talk-no"] = () => { store.set("talkauto", "no"); TALK.why = ""; closeSheet(); talkCard(); };
 ACTS["talk-off"] = () => { store.set("talkauto", "no"); if (TALK.on) talkStop(); talkPaint(); closeSheet(); talkCard(); toast("Listening is off"); };
 // the Home card: asks once, then becomes a small status line
 function talkCardHTML() {
   const v = store.get("talkauto", "");
-  if (v === "") return `<section class="talk-card ask"><i>${I.mic}</i><div><b>Let Espresso hear what you're talking about?</b><small>When Espresso is open and you mention a film, it shows up here with others like it. You'll always see a red mark while it listens. It stops when you leave. Chrome sends the sound to Google to turn it into words; Espresso keeps only film names, for a day. Tell people around you it's on.</small><span class="tk-b"><button class="btn white" data-act="talk-yes">Allow</button><button class="btn ghost" data-act="talk-no">Not now</button></span></div></section>`;
+  if (TALK.why) return `<button class="talk-card" data-act="talk-fix"><i>${I.mic}</i><span><b>Espresso can't hear you</b><small>${esc((MIC_WHY[TALK.why] || MIC_WHY.blocked)[0])}. Tap to fix it.</small></span>${I.chev}</button>`;
+  if (v === "") return `<button class="talk-card" data-act="talk-yes2"><i>${I.mic}</i><span><b>Let Espresso listen for films</b><small>Tap to allow the microphone.</small></span>${I.chev}</button>`;
   return `<button class="talk-card" data-act="talk"><i>${I.mic}</i><span><b>${v === "yes" ? "Just talk about a film" : "Talking about a film?"}</b><small>${v === "yes" ? "Espresso listens for names while it's open." : "Tap, and Espresso listens for the names."}</small></span>${I.chev}</button>`;
 }
+ACTS["talk-fix"] = () => micHelp(TALK.why || "blocked");
+ACTS["talk-yes2"] = () => talkOpen();
 function talkCard() { const c = $(".talk-card"); if (c) c.outerHTML = talkCardHTML(); }
 ACTS["talk-lang"] = a => { store.set("talklang", a.dataset.v); $$("#talk-lang button").forEach(b => b.setAttribute("aria-pressed", b === a)); if (TALK.on) { talkStop(); talkStart(); } };
 ACTS["talk-clear"] = () => { store.set("talk", []); talkPaint(); if (location.hash.replace("#/", "").match(/^(home)?$/)) $('[data-shelf="talk"]')?.remove(); };
@@ -5233,7 +5285,7 @@ async function talkShelf() {
 
 // ---------- boot ----------
 function hideSplash() { const s = $("#splash"); if (s) { s.classList.add("out"); setTimeout(() => s.remove(), 700); } }
-iceUnpack().finally(() => route().finally(() => { setTimeout(hideSplash, 650); setTimeout(talkAuto, 1200); }));
+iceUnpack().finally(() => route().finally(() => { setTimeout(hideSplash, 650); setTimeout(talkOpen, 1500); }));
 setTimeout(() => buildFeatures().catch(() => {}), 5000);
 
 </script>
