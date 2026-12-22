@@ -955,40 +955,13 @@ textarea.input.imp-ta { min-height: 160px; height: 160px; margin-top: 10px; font
 .guess .sh-vs { margin: 0; } .guess .gs-n { margin: 14px 0 0; } .guess .gs-n b { color: var(--ink); font-weight: 600; }
 .guess .sh-vs button { font-size: 12.5px; padding: 12px 2px; white-space: nowrap; letter-spacing: -.01em; }
 
-/* ---------- talk ---------- */
-.talk-card { display: flex; align-items: center; gap: 14px; width: calc(100% - 32px); margin: 18px 16px 6px; padding: 14px 16px; border: 0; border-radius: 26px; background: var(--surface); box-shadow: var(--edge); color: var(--ink); text-align: left; font: inherit; }
-.talk-card i { flex: none; width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; background: var(--accent); color: #fff; }
-.talk-card i svg { width: 21px; height: 21px; }
-.talk-card span { flex: 1; }
-.talk-card b { display: block; font-weight: 500; font-size: 16px; }
-.talk-card small { font-size: 13px; color: var(--muted); }
-.talk-card > svg { width: 18px; height: 18px; color: var(--muted); }
-.search-box:has(.sb-mic) input { padding-right: 60px; }
-.search-box .sb-mic { position: absolute; right: 7px; top: 7px; width: 44px; height: 44px; border: 0; border-radius: 50%; background: var(--surface-2); color: var(--ink); }
-.search-box .sb-mic svg { position: static; translate: none; color: inherit; width: 19px; height: 19px; margin: auto; display: block; }
-#talk-box { text-align: center; }
-.talk-p { margin: 0 0 16px; font-size: 14.5px; line-height: 1.45; color: var(--muted); text-align: left; }
-#talk-mic { width: 104px; height: 104px; margin: 14px auto 0; border: 0; border-radius: 50%; display: grid; place-items: center; background: #fff; color: #1B1D1F; transition: background .3s, color .3s; }
-#talk-mic svg { width: 38px; height: 38px; }
-#talk-mic.on { background: var(--accent); color: #fff; animation: talkp 1.8s ease-in-out infinite; }
-@keyframes talkp { 0%, 100% { box-shadow: 0 0 24px 4px rgba(215,25,33,.35); } 50% { box-shadow: 0 0 60px 22px rgba(215,25,33,.35); } }
-#talk-st { margin: 18px 0 0; font-size: 15px; }
-#talk-live { min-height: 24px; margin: 6px 0 14px; font-size: 15px; color: var(--muted); }
-#talk-got { text-align: left; margin-bottom: 14px; }
-#talk-got .link-btn { margin-top: 10px; }
-.talk-n { margin: 0; font-size: 12.5px; line-height: 1.5; color: var(--muted); text-align: left; }
-#talk-pill { position: fixed; z-index: 11; left: 50%; transform: translateX(-50%); bottom: calc(96px + env(safe-area-inset-bottom)); display: flex; align-items: center; background: var(--accent); color: #fff; border-radius: 99px; box-shadow: 0 0 30px rgba(215,25,33,.45); }
-#talk-pill button { border: 0; background: none; color: #fff; font: inherit; font-size: 14px; padding: 12px 16px; display: flex; align-items: center; gap: 9px; white-space: nowrap; }
-#talk-pill button + button { font-weight: 600; padding-left: 4px; }
-#talk-pill i { width: 9px; height: 9px; border-radius: 50%; background: #fff; animation: talkb 1.2s infinite; }
-@keyframes talkb { 50% { opacity: .3; } }
-@media (prefers-reduced-motion: reduce) { #talk-mic.on, #talk-pill i { animation: none; } }
-.talk-card.ask { align-items: flex-start; padding: 18px; } .talk-card.ask > div { flex: 1; } .talk-card.ask b { font-size: 18px; font-weight: 400; margin-bottom: 6px; } .talk-card.ask small { display: block; line-height: 1.5; }
-.tk-b { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 16px; } .tk-auto { margin-top: 14px; }
-#talk-pill.auto { left: auto; right: 16px; transform: none; opacity: .94; } #talk-pill.auto button { padding: 9px 13px; font-size: 13px; } #talk-pill.auto button + button { padding-left: 0; }
+/* ---------- listening ---------- */
+.talk-p { margin: 0 0 16px; font-size: 15px; line-height: 1.5; } .talk-n { margin: 18px 0; font-size: 12.5px; line-height: 1.5; color: var(--muted); } .tk-clear { margin-top: 10px; }
+.tab .ear { display: none; position: absolute; top: 7px; left: 50%; margin-left: 11px; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); } .hearing .tab .ear { display: block; } .tab:has(.ear) { position: relative; }
 .mic-ask i { width: 72px; height: 72px; margin: 4px 0 18px; border-radius: 50%; display: grid; place-items: center; background: var(--accent); color: #fff; } .mic-ask i svg { width: 30px; height: 30px; }
 .mic-ask p { margin: 0 0 14px; font-size: 16px; line-height: 1.45; } .mic-ask ul, .mic-l { margin: 0 0 20px; padding-left: 20px; color: var(--muted); font-size: 14.5px; line-height: 1.5; } .mic-ask li, .mic-l li { margin-bottom: 9px; } .mic-l { font-size: 16px; color: var(--ink); }
 .mic-ask h3 { margin-bottom: 10px; }
+.mic-ask .talk-n { margin: 0 0 20px; font-size: 12.5px; color: var(--muted); }
 
 </style>
 </head>
@@ -1400,7 +1373,7 @@ function topbar(title, opts = {}) {
 }
 function tabbar(cur) {
   const tabs = [["home", "Home", I.home], ["search", "Search", I.search], ["upcoming", "Upcoming", I.cal], ["library", "My List", I.list], ["more", "You", I.user]];
-  return `<nav class="tabbar" aria-label="Main"><div class="in">${tabs.map(([k, n, ic]) => `<a class="tab" href="#/${k}" ${cur === k ? 'aria-current="page"' : ""}>${ic}<span>${n}</span>${k === "library" && S.review.length ? '<i class="dot"></i>' : ""}</a>`).join("")}</div></nav>`;
+  return `<nav class="tabbar" aria-label="Main"><div class="in">${tabs.map(([k, n, ic]) => `<a class="tab" href="#/${k}" ${cur === k ? 'aria-current="page"' : ""}>${ic}<span>${n}</span>${k === "library" && S.review.length ? '<i class="dot"></i>' : k === "more" ? '<i class="ear"></i>' : ""}</a>`).join("")}</div></nav>`;
 }
 function errorBox(e) {
   if (e instanceof NoKey) return `<div class="empty">${I.key}<b>Add your TMDB key</b>Espresso needs it to load movies and shows.<br><br><a class="btn white sm" href="#/more">Open settings</a></div>`;
@@ -1488,7 +1461,7 @@ function openSheet(html, onMount) {
   onMount && onMount(sh);
   return sh;
 }
-function closeSheet() { $("#sheet-host").innerHTML = ""; setTimeout(() => { try { if (TALK.on && talkAllowed()) TALK.auto = true; talkPill(); talkAuto(); } catch (e) {} }); document.body.style.overflow = ""; }
+function closeSheet() { $("#sheet-host").innerHTML = ""; setTimeout(() => { try { talkAuto(); } catch (e) {} }); document.body.style.overflow = ""; }
 
 // ---------- router ----------
 const hist = [];
@@ -1831,9 +1804,7 @@ function homeShelf(s) {
   if (s.prov) return myServices().includes(s.prov);
   return !BROWSE_KEYS.includes(s.k);
 }
-let TALK_S = null;
 async function vHome(app) {
-  TALK_S = talkItems().length ? { k: "talk", t: "You were talking about", sub: "What you named, then films like it.", src: talkShelf, noMore: true, eng: true } : null;
   document.title = "Espresso";
   HOME_SHELVES = orderShelves(SHELVES().filter(homeShelf));
   const t = todayISO();
@@ -1845,8 +1816,6 @@ async function vHome(app) {
   </section>
   <div class="lh-dark" id="lh-dark">
     <div class="ticker" id="ticker" aria-label="Coming soon"><div class="tk-track"></div></div>
-    ${talkCardHTML()}
-    ${TALK_S ? shelfHTML(TALK_S.k, TALK_S.t, TALK_S.sub, "", TALK_S.ratio, true) : ""}
     ${importBanner()}
     <div id="seenq">${typeof seenBanner === "function" ? seenBanner() : ""}</div>
     <section class="lh-sec"><h2 class="lh-h">Pick a vibe</h2>
@@ -1858,7 +1827,6 @@ async function vHome(app) {
   if (!S.keys.tmdb) { $("#lh-dark").insertAdjacentHTML("afterbegin", setupCard()); bindSetup(app); $$("[data-shelf]").forEach(x => x.remove()); return; }
   genres().catch(() => {});
   ipLoad(); dmLoad(); tabDrag();
-  if (TALK_S) HOME_SHELVES.unshift(TALK_S);
   HOME_SHELVES.forEach(s => { const sec = $(`[data-shelf="${s.k}"]`); lazy(sec, async () => { try { await genres().catch(() => {}); const list = (await shelfSrc(s)(1)).filter(it => s.k === "watchlist" || s.eng || !ENG.fb[keyOf(it)] || (ENG.fb[keyOf(it)].t === "snooze" && ENG.fb[keyOf(it)].until < Date.now())); fillRow(sec, list, s.mode || ""); if (list.length) shelfSeen(s.k); } catch (e) { sec.remove(); } }); });
   refreshNextEpisodes().then(ch => { if (ch && $("#dm")) dmPaint(); if (ch) fillTicker($("#ticker"), true); });
   fillTicker($("#ticker"));
@@ -3319,7 +3287,7 @@ async function vPerson(app, id) {
 // =============================================================
 async function vSearch(app) {
   document.title = "Search · Espresso";
-  app.innerHTML = `<div class="page">${topbar("Search")}<div class="screen" style="padding-top:4px"><div class="search-box">${I.search}<input class="input" id="q" type="search" placeholder="Movies, shows, people, franchises" autocomplete="off" enterkeyhint="search"><button class="sb-mic" data-act="talk" aria-label="Listen for film names">${I.mic}</button></div><div class="chips" id="st">${[["all", "All"], ["movie", "Movies"], ["tv", "Shows"], ["person", "People"], ["collection", "Franchises"]].map(([k, n]) => `<button class="chip" data-k="${k}" aria-pressed="${S.searchType === k}">${n}</button>`).join("")}</div><div id="sr" style="display:flex;flex-direction:column;gap:14px"></div></div></div>${tabbar("search")}`;
+  app.innerHTML = `<div class="page">${topbar("Search")}<div class="screen" style="padding-top:4px"><div class="search-box">${I.search}<input class="input" id="q" type="search" placeholder="Movies, shows, people, franchises" autocomplete="off" enterkeyhint="search"></div><div class="chips" id="st">${[["all", "All"], ["movie", "Movies"], ["tv", "Shows"], ["person", "People"], ["collection", "Franchises"]].map(([k, n]) => `<button class="chip" data-k="${k}" aria-pressed="${S.searchType === k}">${n}</button>`).join("")}</div><div id="sr" style="display:flex;flex-direction:column;gap:14px"></div></div></div>${tabbar("search")}`;
   const q = $("#q"); let tmr; let lastQ = "";
   const run = async () => {
     const v = q.value.trim(); lastQ = v; const box = $("#sr");
@@ -3721,10 +3689,11 @@ async function vMore(app) {
   <div class="card" style="padding:4px 18px"><button class="lrow" data-act="export"><div class="tx"><b>Export backup</b><span>Save your list, verdicts and lists as a file</span></div><span class="end">${I.dl}</span></button>
     <label class="lrow" style="cursor:pointer"><div class="tx"><b>Restore backup</b><span>Load a file you exported</span></div><span class="end">${I.chev}</span><input type="file" accept="application/json" id="restore" class="sr"></label>
     <a class="lrow" href="#/import"><div class="tx"><b>Bring your lists</b><span>From Keep, Notes, Letterboxd, IMDb or an AI chatbot</span></div><span class="end">${I.chev}</span></a>
+    <button class="lrow" data-act="talk"><div class="tx"><b>Listen for films</b><span id="talk-row">${talkAllowed() ? "On" : "Off"}</span></div><span class="end">${I.chev}</span></button>
     <button class="lrow" data-act="reimport"><div class="tx"><b>Import Keep list again</b><span>${S.imp.done ? `Last run: ${S.imp.ok || 0} added, ${S.imp.review || 0} to review` : "Not imported yet"}</span></div><span class="end">${I.chev}</span></button>
     <a class="lrow" href="#/review"><div class="tx"><b>Needs your pick</b><span>${S.review.length} from the import</span></div><span class="end">${I.chev}</span></a></div>
   <details class="card fold"><summary><h2>Reports & requests <small>${S.reports.length + S.requests.length || "None yet"}</small></h2></summary>${reqs.map(x => `<div class="lrow"><div class="tx"><b>${esc(x.b)}</b><span>${esc(x.a)}${x.c ? " · " + esc(x.c) : ""}</span></div></div>`).join("") || `<p class="label">Nothing yet.</p>`}</details>
-  <div style="text-align:center;padding:10px 0 0">${WM()}<p class="attrib">by The FreakO · draft 18 · Ice Engine v6.1<br>This product uses the TMDB API but is not endorsed or certified by TMDB. Streaming data by JustWatch. Ratings via OMDb. Crowd learning: Letterboxd Ratings by Titouan Mokrani (CC BY-NC 4.0, non-commercial), MovieLens by GroupLens, and Trakt.</p></div>
+  <div style="text-align:center;padding:10px 0 0">${WM()}<p class="attrib">by The FreakO · draft 19 · Ice Engine v6.1<br>This product uses the TMDB API but is not endorsed or certified by TMDB. Streaming data by JustWatch. Ratings via OMDb. Crowd learning: Letterboxd Ratings by Titouan Mokrani (CC BY-NC 4.0, non-commercial), MovieLens by GroupLens, and Trakt.</p></div>
   </div></div>${tabbar("more")}`;
   bindSetup(app);
   ACTS["save-name"] = () => { S.name = $("#nm").value.trim() || "You"; store.set("name", S.name); toast("Saved"); vMore(app); };
@@ -3928,9 +3897,9 @@ async function exploreShelf() { const P = profile(), C = await candidates(); ret
 
 // engine shelves for Home, named from your profile
 function engineShelves() {
-  if (!hasTaste()) return [];
+  if (!hasTaste()) return talkItems().length ? [{ k: "foryou", t: "For You", src: forYouRow, noMore: true, eng: true }] : [];
   const P = profile(), out = [];
-  out.push({ k: "foryou", t: "For You", sub: "Ranked against your taste. Hold any poster to tune it.", src: forYou, noMore: true, eng: true });
+  out.push({ k: "foryou", t: "For You", sub: "Ranked against your taste. Hold any poster to tune it.", src: forYouRow, noMore: true, eng: true });
   const XP = (ENG.quiz || {}).explore; if (XP && ((XP.dirs || []).length + (XP.cult || []).length + (XP.genres || []).length)) out.push({ k: "discover", t: "To explore", sub: "The directors and cinemas you said you want to discover.", src: discoverShelf, noMore: true, eng: true });
   P.seeds.filter(s => s.x.status === "watched" && (s.x.verdict ?? 0) >= 2).slice(0, 2).forEach(s => out.push({ k: "seed-" + keyOf(s.x).replace(":", "-"), t: `${s.x.verdict === 3 ? "Because you loved" : "Because you liked"} ${s.x.title}`, src: () => seedShelf(keyOf(s.x)), noMore: true, eng: true }));
   const d = P.top("d", 1)[0]; if (d && nm(d[0])) out.push({ k: "dir-" + d[0].slice(2), t: `More from ${nm(d[0])}`, sub: "A director or creator you keep coming back to.", src: () => tagShelf(d[0]), more: `#/person/${d[0].slice(2)}`, noMore: true, eng: true });
@@ -5057,12 +5026,11 @@ window.addEventListener("scroll", () => { const tb = $(".topbar.float"); if (tb)
 
 // =============================================================
 // TALK: "we were just talking about Sholay". You allow it once; from then on it listens for film and show names whenever
-// Espresso is open on screen, with a red mark showing, and stops the moment you leave.
+// Espresso is open on screen, and stops the moment you leave. It works quietly: a small dot on the You tab, and what it heard goes straight into For You.
 // The browser turns speech into text (Chrome sends the sound to Google for that). Espresso reads the words here on the
 // phone, keeps only the titles it recognised, for a day, and throws the words away. Nothing is heard before you allow it, or while Espresso is closed.
 // =============================================================
-const TALK = { auto: false, resting: false, paused: false, heard: 0, on: false, rec: null, words: [], live: "", left: 0, timer: 0, map: null, ph: null, fails: 0, err: "" };
-const TALK_SECS = 300;
+const TALK = { auto: false, resting: false, paused: false, heard: 0, on: false, rec: null, words: [], live: "", timer: 0, map: null, ph: null, fails: 0, err: "" };
 const talkLang = () => store.get("talklang", "hi-IN");
 const talkItems = () => store.get("talk", []).filter(x => Date.now() - x.t < 864e5);
 const NUM_W = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, twelve: 12, "एक": 1, "दो": 2, "तीन": 3, "चार": 4, "पांच": 5, "छह": 6, "सात": 7, "आठ": 8, "नौ": 9, "दस": 10, "वन": 1, "टू": 2, "थ्री": 3, "फोर": 4, "फाइव": 5, "टेन": 10 };
@@ -5114,25 +5082,25 @@ function talkFind(text) {
 function talkHear(text) {
   const add = talkFind(text), list = talkItems(); let fresh = false;
   add.forEach(e => { const k = list.findIndex(x => x.k === e.key); if (k < 0) fresh = true; else list.splice(k, 1); list.unshift({ k: e.key, n: e.n, t: Date.now() }); });
-  if (add.length) { store.set("talk", list.slice(0, 12)); if (fresh) { setTimeout(talkHome, 50); toast(`Heard: ${add.map(e => e.n).join(", ")}`); navigator.vibrate && navigator.vibrate(15); } }
+  if (add.length) { store.set("talk", list.slice(0, 12)); if (fresh) setTimeout(talkHome, 50); }
   return add;
 }
 const talkAllowed = () => store.get("talkauto", "") === "yes";
 // allowed once: start by itself, unless something else needs the sound, you paused it, or the talking sheet is in charge
 async function talkAuto() {
-  const no = () => !talkAllowed() || TALK.on || TALK.paused || document.hidden || $("#talk-box") || $("#sheet-host iframe") || $(".mic-ask");
+  const no = () => !talkAllowed() || TALK.on || TALK.paused || document.hidden || $("#sheet-host iframe") || $(".mic-ask");
   if (no()) return; const st = await micState();          // only once the phone itself has said yes
   if (no() || (st && st !== "granted")) return;
-  talkStart(true);
+  talkStart();
 }
-function talkStart(auto) {
-  TALK.auto = auto === true; TALK.resting = false; TALK.heard = Date.now();
+function talkStart() {
+  TALK.auto = true; TALK.resting = false; TALK.heard = Date.now();
   const R = window.SpeechRecognition || window.webkitSpeechRecognition;
   TALK.err = "";
-  if (!R) { TALK.err = "This browser can't turn speech into text. Open Espresso in Chrome."; return talkPaint(); }
-  if (location.protocol !== "https:" && location.hostname !== "localhost") { TALK.err = "The microphone only works on your live site, not on a file opened from the phone."; return talkPaint(); }
+  if (!R) { TALK.err = "This browser can't turn speech into text. Open Espresso in Chrome."; return; }
+  if (location.protocol !== "https:" && location.hostname !== "localhost") { TALK.err = "The microphone only works on your live site, not on a file opened from the phone."; return; }
   talkIndex().catch(() => {});
-  TALK.on = true; TALK.left = TALK_SECS; TALK.words = []; TALK.live = ""; TALK.fails = 0;
+  TALK.on = true; TALK.words = []; TALK.live = ""; TALK.fails = 0;
   const android = /Android/i.test(navigator.userAgent);
   const listen = () => {
     if (!TALK.on) return;
@@ -5140,23 +5108,22 @@ function talkStart(auto) {
     const t0 = Date.now();
     r.onresult = async ev => {
       TALK.heard = Date.now(); TALK.why = "";
-      TALK.fails = 0; let live = ""; await talkIndex();
+      TALK.fails = 0; await talkIndex();
       for (let i = ev.resultIndex; i < ev.results.length; i++) {
         const x = ev.results[i];
-        if (!x.isFinal) { live += x[0].transcript + " "; continue; }
+        if (!x.isFinal) continue;
         // the few seconds before give context ("wo film dekhi?" … "Sholay"); the other guesses catch misheard names
         const before = TALK.words.slice(-10).join(" "), said = x[0].transcript;
         let hit = talkHear(before + " " + said); if (!hit.length) for (let a = 1; a < x.length && !hit.length; a++) hit = talkHear(before + " " + x[a].transcript);
-        TALK.words = [...TALK.words, ...said.split(/\s+/)].slice(-24); live = said;
+        TALK.words = [...TALK.words, ...said.split(/\s+/)].slice(-24); 
       }
-      TALK.live = live.trim(); talkPaint();
     };
     r.onerror = e => {
       const k = { "not-allowed": "blocked", "service-not-allowed": "speech", "audio-capture": "busy", network: "network" }[e.error];
       if (e.error === "language-not-supported") { TALK.err = "This phone can't listen in that language. Try the other one."; return talkStop(); }
       if (!k) return;
-      const au = TALK.auto; TALK.paused = true; TALK.err = MIC_WHY[k][0]; TALK.why = k; talkStop();
-      micState().then(st => { if (k === "blocked" && st === "granted") TALK.why = "speech"; talkCard(); if (!au || Date.now() - t0 < 4000) micHelp(TALK.why); });
+      TALK.paused = true; TALK.err = MIC_WHY[k][0]; TALK.why = k; talkStop();
+      micState().then(st => { if (k === "blocked" && st === "granted") TALK.why = "speech"; if (Date.now() - TALK.asked < 5000) micHelp(TALK.why); });
     };
     // phones end each listen after a pause, so start the next one, but never in a tight loop
     r.onend = () => { if (!TALK.on || TALK.rec !== r) return;
@@ -5166,48 +5133,33 @@ function talkStart(auto) {
     try { r.start(); } catch (e) { TALK.err = "Couldn't start listening."; talkStop(); }
   };
   listen();
-  clearInterval(TALK.timer); TALK.timer = setInterval(() => { if (TALK.auto) { if ($("#sheet-host iframe")) talkStop(); return; } if (--TALK.left <= 0) talkStop(); else talkPaint(); }, 1000);
-  talkPaint();
+  clearInterval(TALK.timer); TALK.timer = setInterval(() => { if ($("#sheet-host iframe")) talkStop(); }, 1000);
+  talkDot();
 }
 function talkStop() {
-  const was = TALK.on; TALK.on = false; clearInterval(TALK.timer); const r = TALK.rec; TALK.rec = null; if (r) { try { r.abort(); } catch (e) {} }
-  TALK.words = []; TALK.live = ""; talkPaint();
-  if (was && !TALK.auto) talkHome();
+  TALK.on = false; clearInterval(TALK.timer); const r = TALK.rec; TALK.rec = null; if (r) { try { r.abort(); } catch (e) {} }
+  TALK.words = []; talkDot();
 }
-// put what was heard on Home straight away, without moving the page
+// what was heard goes into For You straight away, unless you're already swiping through it
 function talkHome() {
-  if (!location.hash.replace("#/", "").match(/^(home)?$/)) return; const c = $(".talk-card"); if (!c || !talkItems().length) return;
-  let s = $('[data-shelf="talk"]'); if (!s) { c.insertAdjacentHTML("afterend", shelfHTML("talk", "You were talking about", "What you named, then films like it.", "", undefined, true)); s = $('[data-shelf="talk"]'); }
-  talkShelf().then(l => { if (s.isConnected) fillRow(s, l, ""); }).catch(() => {});
+  if (!location.hash.replace("#/", "").match(/^(home)?$/)) return;
+  const s = $('[data-shelf="foryou"]'), row = s && $(".row", s); if (!row || row.scrollLeft > 20 || !$(".pc", row)) return;
+  forYouRow().then(l => { if (s.isConnected && row.scrollLeft <= 20) fillRow(s, l, ""); }).catch(() => {});
 }
-document.addEventListener("visibilitychange", () => { if (document.hidden) { if (TALK.on) talkStop(); } else { TALK.paused = false; setTimeout(async () => { if (talkAllowed() && (await micState()) !== "denied") { if (TALK.why) { TALK.why = ""; talkCard(); } talkAuto(); } }, 400); } });   // never listens in the background
+document.addEventListener("visibilitychange", () => { if (document.hidden) { if (TALK.on) talkStop(); } else { TALK.paused = false; setTimeout(async () => { if (talkAllowed() && (await micState()) !== "denied") { TALK.why = ""; talkAuto(); } }, 400); } });   // never listens in the background
 document.addEventListener("pointerdown", () => { if (talkAllowed() && !TALK.on) setTimeout(talkAuto, 300); }, { passive: true });
-// the red pill: on every screen while it's listening
-function talkPill() {
-  let p = $("#talk-pill"); if (!TALK.on || $("#talk-box")) { p && p.remove(); return; }
-  if (!p) { p = document.createElement("div"); p.id = "talk-pill"; p.innerHTML = `<button data-act="talk"><i></i><span></span></button><button data-act="talk-stop"></button>`; document.body.appendChild(p); }
-  p.classList.toggle("auto", TALK.auto); $("[data-act=talk-stop]", p).textContent = TALK.auto ? "Pause" : "Stop";
-  if (TALK.auto) { $("span", p).textContent = "Listening"; return; }
-  $("span", p).textContent = `Listening ${Math.floor(TALK.left / 60)}:${String(TALK.left % 60).padStart(2, "0")}`;
-}
-function talkPaint() {
-  talkPill(); const b = $("#talk-box"); if (!b) return; const l = talkItems();
-  $("#talk-mic").classList.toggle("on", TALK.on); $("#talk-mic").setAttribute("aria-label", TALK.on ? "Stop listening" : "Start listening");
-  $("#talk-st").textContent = TALK.err || (TALK.on ? `Listening ${Math.floor(TALK.left / 60)}:${String(TALK.left % 60).padStart(2, "0")}. Tap to stop` : l.length ? "Tap to listen again" : "Tap and start talking");
-  $("#talk-live").textContent = TALK.on ? TALK.live : "";
-  const k = l.map(x => x.k).join(); if (b.dataset.k === k) return; b.dataset.k = k;
-  $("#talk-got").innerHTML = l.length ? `<p class="label sh-l">Heard</p><div class="chips wrap">${l.map(x => `<a class="chip" href="#/title/${x.k.replace(":", "/")}">${esc(x.n)}</a>`).join("")}</div><button class="link-btn" data-act="talk-clear">Forget these</button>` : "";
-}
+// the only sign: a small dot on the You tab
+const talkDot = () => document.body.classList.toggle("hearing", TALK.on);
 ACTS.talk = () => {
-  openSheet(`<h3>What are you talking about?</h3><div id="talk-box"><p class="talk-p">Talk about films with whoever's with you. Espresso picks out the names and puts them on Home, with films like them.</p>
-    <div class="seg sh-seg" id="talk-lang">${[["hi-IN", "Hindi and English"], ["en-IN", "English"]].map(([v, t]) => `<button data-act="talk-lang" data-v="${v}" aria-pressed="${talkLang() === v}">${t}</button>`).join("")}</div>
-    <button id="talk-mic" data-act="talk-mic">${I.mic}</button><p id="talk-st"></p><p id="talk-live"></p><div id="talk-got"></div>
-    <p class="talk-n">${talkAllowed() ? "It listens whenever Espresso is open on screen" : "It listens only after you tap, for up to 5 minutes"}, and stops if you leave. Your browser turns speech into text, and Chrome sends the sound to Google to do that. Espresso keeps only the titles, on this phone, for a day. Make sure everyone in the room is fine with it.</p><button class="btn ghost block tk-auto" data-act="${talkAllowed() ? "talk-off" : "talk-yes"}">${talkAllowed() ? "Turn listening off" : "Listen by itself whenever Espresso is open"}</button></div>`);
-  if (TALK.on && TALK.auto) { TALK.auto = false; TALK.left = TALK_SECS; }
-  talkPaint();
+  const on = talkAllowed(), l = talkItems();
+  openSheet(`<h3>Listen for films</h3><p class="talk-p">${on ? (TALK.why ? esc((MIC_WHY[TALK.why] || MIC_WHY.blocked)[0]) + "." : "On. Espresso listens while it's open, and uses the films you mention in your recommendations.") : "Off. When it's on, films you mention while Espresso is open shape your recommendations."}</p>
+    ${on ? `<div class="seg sh-seg" id="talk-lang">${[["hi-IN", "Hindi and English"], ["en-IN", "English"]].map(([v, t]) => `<button data-act="talk-lang" data-v="${v}" aria-pressed="${talkLang() === v}">${t}</button>`).join("")}</div>` : ""}
+    ${l.length ? `<p class="label sh-l">Heard today</p><div class="chips wrap">${l.map(x => `<a class="chip" href="#/title/${x.k.replace(":", "/")}">${esc(x.n)}</a>`).join("")}</div><button class="link-btn tk-clear" data-act="talk-clear">Forget these</button>` : ""}
+    <p class="talk-n">It stops when you leave Espresso. Chrome sends the sound to Google to turn it into words. Espresso keeps only film names, on this phone, for a day.</p>
+    <button class="btn ${on && !TALK.why ? "ghost" : "white"} block tk-auto" data-act="${on && !TALK.why ? "talk-off" : "talk-yes"}">${on ? (TALK.why ? "Fix it" : "Turn off") : "Turn on"}</button>`);
 };
-ACTS["talk-mic"] = async () => { if (TALK.on) return talkStop(); const why = await micAsk(); if (why) return micHelp(why); talkStart(); };
-ACTS["talk-stop"] = () => { const au = TALK.auto; if (au) TALK.paused = true; talkStop(); if (au) toast("Paused until you open Espresso again"); };
+ACTS["talk-lang"] = a => { store.set("talklang", a.dataset.v); $$("#talk-lang button").forEach(b => b.setAttribute("aria-pressed", b === a)); if (TALK.on) { talkStop(); talkStart(); } };
+ACTS["talk-clear"] = () => { store.set("talk", []); ACTS.talk(); };
 // what the browser says about the microphone: "granted", "prompt" (not asked yet), "denied", or "" when it won't say
 const micState = async () => { try { return (await navigator.permissions.query({ name: "microphone" })).state; } catch (e) { return ""; } };
 // ask for the microphone itself first: this is what makes the phone show its Allow box every time it's needed
@@ -5231,7 +5183,7 @@ const MIC_WHY = {
   network: ["Couldn't reach the speech service", ["Turning speech into words needs the internet. Check your connection and try again."]]
 };
 function micHelp(k) {
-  TALK.why = k; const [t, l] = MIC_WHY[k] || MIC_WHY.blocked; talkCard();
+  TALK.why = k; const [t, l] = MIC_WHY[k] || MIC_WHY.blocked;
   openSheet(`<h3>${esc(t)}</h3><ol class="mic-l">${l.map(x => `<li>${esc(x)}</li>`).join("")}</ol><div class="sh-btns"><button class="btn white" data-act="talk-yes">Try again</button><button class="btn ghost" data-act="talk-no">Not now</button></div>`);
 }
 ACTS["talk-yes"] = async a => {
@@ -5239,37 +5191,33 @@ ACTS["talk-yes"] = async a => {
   if (TALK.on) talkStop();
   const why = await micAsk();
   if (why) return micHelp(why);
-  store.set("talkauto", "yes"); TALK.why = ""; TALK.paused = false; closeSheet(); talkCard(); talkStart(true);
+  store.set("talkauto", "yes"); TALK.why = ""; TALK.paused = false; TALK.asked = Date.now(); closeSheet(); talkStart(); talkMore();
 };
 // asked when Espresso opens, like an app does the first time
 async function talkOpen() {
   const v = store.get("talkauto", ""); if (v === "no") return;
   const st = await micState();
   if (v === "yes" && (st === "granted" || st === "")) return talkAuto();
-  if (v === "yes" && st === "denied") { TALK.why = "blocked"; TALK.paused = true; return talkCard(); }
+  if (v === "yes" && st === "denied") { TALK.why = "blocked"; TALK.paused = true; return; }
   if ($("#sheet-host").children.length || !location.hash.replace("#/", "").match(/^(home)?$/)) return;
-  openSheet(`<div class="mic-ask"><i>${I.mic}</i><h3>Let Espresso hear what you're talking about?</h3><p>Mention a film while Espresso is open, and it shows up on Home with others like it.</p>
-    <ul><li>A red mark shows whenever it's listening, and it stops when you leave.</li><li>Chrome sends the sound to Google to turn it into words. Espresso keeps only film names, for a day.</li><li>Tell the people around you that it's on.</li></ul>
+  openSheet(`<div class="mic-ask"><i>${I.mic}</i><h3>Let Espresso listen for films?</h3><p>Talk about a film while Espresso is open, and your recommendations follow. It stops when you leave.</p>
+    <p class="talk-n">Chrome sends the sound to Google to turn it into words. Espresso keeps only film names, for a day. A small red dot on You shows when it's on, and you can turn it off there. Let people around you know.</p>
     <div class="sh-btns"><button class="btn white" data-act="talk-yes">Allow</button><button class="btn ghost" data-act="talk-no">Not now</button></div></div>`);
 }
-ACTS["talk-no"] = () => { store.set("talkauto", "no"); TALK.why = ""; closeSheet(); talkCard(); };
-ACTS["talk-off"] = () => { store.set("talkauto", "no"); if (TALK.on) talkStop(); talkPaint(); closeSheet(); talkCard(); toast("Listening is off"); };
-// the Home card: asks once, then becomes a small status line
-function talkCardHTML() {
-  const v = store.get("talkauto", "");
-  if (TALK.why) return `<button class="talk-card" data-act="talk-fix"><i>${I.mic}</i><span><b>Espresso can't hear you</b><small>${esc((MIC_WHY[TALK.why] || MIC_WHY.blocked)[0])}. Tap to fix it.</small></span>${I.chev}</button>`;
-  if (v === "") return `<button class="talk-card" data-act="talk-yes2"><i>${I.mic}</i><span><b>Let Espresso listen for films</b><small>Tap to allow the microphone.</small></span>${I.chev}</button>`;
-  return `<button class="talk-card" data-act="talk"><i>${I.mic}</i><span><b>${v === "yes" ? "Just talk about a film" : "Talking about a film?"}</b><small>${v === "yes" ? "Espresso listens for names while it's open." : "Tap, and Espresso listens for the names."}</small></span>${I.chev}</button>`;
+const talkMore = () => { const s = $("#talk-row"); if (s) s.textContent = talkAllowed() ? "On" : "Off"; };
+ACTS["talk-no"] = () => { if (!talkAllowed()) store.set("talkauto", "no"); TALK.why = ""; closeSheet(); };
+ACTS["talk-off"] = () => { store.set("talkauto", "no"); talkStop(); closeSheet(); talkMore(); };
+// For You, with what you've been talking about worked in: the film you named first, then ones its fans love among the usual picks
+async function forYouRow() {
+  const [base, talk] = await Promise.all([hasTaste() ? forYou() : [], talkItems().length ? talkShelf().catch(() => []) : []]);
+  if (!talk.length) return base;
+  const said = talk.filter(x => x.said).slice(0, 3), like = talk.filter(x => !x.said).slice(0, 8), has = new Set([...said, ...like].map(keyOf)), rest = base.filter(x => !has.has(keyOf(x))), out = [...said];
+  while (out.length < 26 && (like.length || rest.length)) { if (like.length) out.push(like.shift()); if (rest.length) out.push(rest.shift()); }
+  return out;
 }
-ACTS["talk-fix"] = () => micHelp(TALK.why || "blocked");
-ACTS["talk-yes2"] = () => talkOpen();
-function talkCard() { const c = $(".talk-card"); if (c) c.outerHTML = talkCardHTML(); }
-ACTS["talk-lang"] = a => { store.set("talklang", a.dataset.v); $$("#talk-lang button").forEach(b => b.setAttribute("aria-pressed", b === a)); if (TALK.on) { talkStop(); talkStart(); } };
-ACTS["talk-clear"] = () => { store.set("talk", []); talkPaint(); if (location.hash.replace("#/", "").match(/^(home)?$/)) $('[data-shelf="talk"]')?.remove(); };
-// the Home row: what you named, then what its fans love, best matches for you first
 async function talkShelf() {
   const L = talkItems(), meta = store.get("c5meta", {}), get = async (t, id) => { const k = t === "movie" ? id : "tv" + id; if (meta[k]) return meta[k]; const d = await tmdb(`/${t}/${id}`, { append_to_response: t === "movie" ? "keywords,credits" : "keywords,aggregate_credits" }); ENG.feat[t + ":" + id] = featFrom(d, t); return (meta[k] = { ...norm(d, t), overview: "" }); };
-  const said = (await Promise.all(L.map(x => { const [t, id] = x.k.split(":"); return get(t, +id).then(m => ({ ...m, why: "You were talking about it" })).catch(() => null); }))).filter(Boolean);
+  const said = (await Promise.all(L.map(x => { const [t, id] = x.k.split(":"); return get(t, +id).then(m => ({ ...m, said: true, why: "On your mind" })).catch(() => null); }))).filter(Boolean);
   const like = new Map(); L.slice(0, 6).forEach(x => {
     const [t, id] = x.k.split(":"), nb = [];
     if (t === "movie" && ICE5.crowd && ICE5.crowd.idx.has(+id)) crowdRow(ICE5.crowd.idx.get(+id), (j, v) => nb.push(["movie", ICE5.crowd.tm[j], v]));
@@ -5277,7 +5225,7 @@ async function talkShelf() {
     const lim = Math.max(5, Math.floor(20 / L.length)); let n = 0;
     nb.sort((a, b) => b[2] - a[2]).forEach(([ty, i2]) => { const k = ty + ":" + i2; if (n < lim && !S.lib[k] && !blocked({ type: ty, id: i2 }) && !L.some(y => y.k === k) && !like.has(k)) { like.set(k, { ty, i2, n: x.n }); n++; } });
   });
-  let more = (await Promise.all([...like.values()].map(x => get(x.ty, x.i2).then(m => ({ ...m, why: `Because you mentioned ${x.n}` })).catch(() => null)))).filter(x => x && x.poster);
+  let more = (await Promise.all([...like.values()].map(x => get(x.ty, x.i2).then(m => ({ ...m, why: `Loved by fans of ${x.n}` })).catch(() => null)))).filter(x => x && x.poster);
   store.set("c5meta", meta); saveEng.feat();
   if (hasTaste()) more = more.map(x => ({ ...x, match: Math.round(matchOf(x).p * 100) })).sort((a, b) => b.match - a.match);
   return [...said, ...more].slice(0, 24);
