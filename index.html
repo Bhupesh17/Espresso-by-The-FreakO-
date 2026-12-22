@@ -2624,7 +2624,9 @@ async function chDraw(cv) {
   if (card) { const t = $("#ch-ct"); if (t) t.textContent = chCardTitle(); return; }
   // title and the verdict, bottom left; the Espresso mark, bottom right
   c.textAlign = "left"; c.fillStyle = "#fff"; c.font = shFont(600, 50); shTextShadow(c);
-  c.fillText(shLines(c, it.title, W * .62, 1)[0], 56, H - 92);
+  // long titles take a second line, and stay clear of the poster when one is showing
+  const tl = shLines(c, it.title, tall ? W - (H - 80) * 2 / 3 - 70 - 56 - 44 : W * .62, 2);
+  tl.forEach((s, i) => c.fillText(s, 56, H - (line ? 92 : 56) - (tl.length - 1 - i) * 56));
   c.font = shFont(400, 30); c.fillStyle = "rgba(255,255,255,.8)"; if (line) c.fillText(line, 56, H - 46);
   c.shadowColor = "transparent";
   c.save(); c.scale(.7, .7); await shMark(c, (tall ? 56 : W - 300) / .7, (tall ? 70 : H - 70) / .7, true, true); c.restore();
