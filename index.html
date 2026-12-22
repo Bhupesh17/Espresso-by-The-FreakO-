@@ -398,7 +398,8 @@ label.lbl { display: block; font-size: 13px; font-weight: 500; color: var(--mute
   background: radial-gradient(130% 120% at 85% 100%, #4a080c 0%, #220406 60%, #140203 100%) !important; box-shadow: inset 0 0 0 1px rgba(255,255,255,.1) !important; }
 .espresso-v.lv0, .espresso-v.lv1 { background: radial-gradient(130% 120% at 85% 100%, #2f2526 0%, #1d1a1b 60%, #151314 100%) !important; }
 .espresso-v::after { content: ""; position: absolute; inset: 0; background: linear-gradient(160deg, rgba(255,255,255,.12), rgba(255,255,255,0) 36%); pointer-events: none; }
-.espresso-v .ev-cup { position: absolute; right: -14px; bottom: -28px; width: 150px; height: 170px; z-index: -1; }
+.espresso-v .ev-cup { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); width: 92px; height: 104px; z-index: -1; }
+.espresso-v .ev-tx { padding-right: 96px; }
 .espresso-v .ev-cup svg { width: 100%; height: 100%; display: block; }
 .ev-tx { flex: 1; min-width: 0; }
 .espresso-v .ev-tx .k, .espresso-v .ev-d { color: rgba(255,255,255,.72) !important; }
@@ -890,6 +891,52 @@ textarea.input.imp-ta { min-height: 160px; height: 160px; margin-top: 10px; font
 .lh-tab-ghost svg { fill: var(--paper); }
 .lh-tab-ghost i { transform: rotate(-135deg); margin-top: 2px; }
 
+/* ---------- share to story ---------- */
+.sh-wrap { display: grid; place-items: center; margin: 4px 0 14px; }
+#sh-cv { width: auto; height: min(48vh, 440px); aspect-ratio: 9 / 16; border-radius: 18px; background: #141516; box-shadow: var(--edge); }
+.sh-seg { margin-bottom: 14px; }
+.sh-l { margin: 0 2px 8px; font-size: 12.5px; }
+.sh-vs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 12px; }
+.sh-vs button { border: 1px solid rgba(255,255,255,.14); background: transparent; color: var(--muted); border-radius: 14px; padding: 10px 4px; font: inherit; font-size: 13px; }
+.sh-vs button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+.sh-note, .sh-name { width: 100%; margin-bottom: 10px; resize: none; font-size: 15px; line-height: 1.45; }
+.sh-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 4px; }
+.sh-btns .btn svg { width: 17px; height: 17px; margin-right: 8px; vertical-align: -3px; }
+.sh-link { display: block; margin: 14px auto 4px; }
+.sh-posters { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin: 0 -2px 14px; padding: 2px; }
+.sh-posters::-webkit-scrollbar { display: none; }
+.sh-pt, .sh-up { flex: none; width: 62px; height: 93px; border-radius: 12px; overflow: hidden; border: 0; padding: 0; background: rgba(255,255,255,.06); position: relative; cursor: pointer; }
+.sh-pt img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.sh-pt.on { box-shadow: 0 0 0 2px var(--accent); }
+.sh-up { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; color: var(--muted); font-size: 11px; border: 1px dashed rgba(255,255,255,.22); }
+.sh-up svg { width: 18px; height: 18px; }
+.sh-bgs { margin-bottom: 8px; }
+.sh-bgh { display: flex; justify-content: space-between; align-items: baseline; }
+.sh-sl { display: grid; grid-template-columns: 86px 1fr 52px; align-items: center; gap: 10px; margin: 0 2px 10px; font-size: 13px; color: var(--muted); }
+.sh-sl b { text-align: right; font-weight: 400; color: var(--ink); font-size: 13px; }
+.sh-sl input[type=range] { width: 100%; accent-color: var(--accent); }
+.sh-sl[hidden], .sh-bgs[hidden] { display: none; }
+.sh-tone[hidden] { display: none; }
+.sh-tone .seg { margin-bottom: 14px; }
+#sh-style { overflow-x: auto; scrollbar-width: none; } #sh-style button { flex: none; padding-left: 14px; padding-right: 14px; }
+
+/* ---------- send in a chat ---------- */
+.sh-mode { margin-bottom: 14px; }
+#sh-story[hidden], #sh-chat[hidden] { display: none; }
+.ch-wrap { margin: 2px 0 14px; }
+#ch-cv { width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: 16px; background: #141516; display: block; box-shadow: var(--edge); }
+.ch-covers .sh-pt, .ch-covers .ch-up { width: 112px; height: 63px; }
+.ch-covers .sh-pt.tall { width: 42px; }
+.ch-link { display: flex; align-items: center; gap: 10px; margin: 2px 2px 14px; font-size: 13.5px; color: var(--muted); }
+.ch-link input { accent-color: var(--accent); width: 18px; height: 18px; }
+.ch-note { margin: 10px 4px 0; font-size: 13px; line-height: 1.4; color: var(--muted); }
+.ch-link[hidden] { display: none; }
+.str-box { aspect-ratio: 16 / 9; border-radius: 18px; overflow: hidden; background: #141516; margin-bottom: 14px; }
+.str-box iframe { width: 100%; height: 100%; border: 0; display: block; }
+.ch-card { background: #3A3A39; border-radius: 0 0 16px 16px; padding: 12px 16px 14px; margin-top: -1px; display: grid; gap: 4px; }
+.ch-card b { font-weight: 600; font-size: 15.5px; } .ch-card span { font-size: 13.5px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ch-wrap:has(.ch-card) #ch-cv { border-radius: 16px 16px 0 0; }
+
 </style>
 </head>
 <body>
@@ -908,7 +955,9 @@ window.ESPRESSO_KEYS = {
   tmdb: "8be5c3965f752bfa38fe9aba8ee2a2a4",
   omdb: "48f63c92",
   // Box office proxy (Cloudflare Worker in worker/worker.js). Paste its address after deploying, e.g. "https://espresso-bo.yourname.workers.dev"
-  bo: ""
+  bo: "",
+  // Link-preview address (the same Cloudflare Worker, /t route). With it, chats show the cover, title and text as a rich link preview
+  share: ""
 };
 
 </script>
@@ -1135,6 +1184,7 @@ const I = {
   key: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4"/><path d="m11 12 9-9M16 7l3 3"/></svg>'
 };
 // Espresso verdicts: the FreakO rating. Cup fills up as it gets better.
+const ordSfx = n => { n = Math.round(n); const t = n % 100; return t >= 11 && t <= 13 ? "th" : ["th", "st", "nd", "rd"][n % 10] || "th"; };
 const VERDICTS = [
   { n: "Cold", d: "Skip it", c: "var(--muted-2)" },
   { n: "Decaf", d: "Timepass", c: "var(--muted)" },
@@ -1383,7 +1433,7 @@ function openSheet(html, onMount) {
   onMount && onMount(sh);
   return sh;
 }
-function closeSheet() { $("#sheet-host").innerHTML = ""; document.body.style.overflow = ""; }
+function closeSheet() { $("#sheet-host").innerHTML = ""; document.body.style.overflow = ""; if (typeof SHM !== "undefined") { cancelAnimationFrame(SHM.raf); if (SHM.video) { SHM.video.pause(); URL.revokeObjectURL(SHM.video.src); SHM.video = null; } } }
 
 // ---------- router ----------
 const hist = [];
@@ -1397,12 +1447,24 @@ async function route() {
   if (back) hist.pop(); else if (hist[hist.length - 1] !== h) hist.push(h);
   curHash = h;
   closeSheet();
-  const [, view, a, b, c] = h.split("/");
+  let [, view, a, b, c, key] = h.split("/");
+  if (view === "movie" || view === "tv") { key = c; c = b; b = a; a = view; view = "title"; } // short links: #/movie/438631
   const app = $("#app");
+  // a shared cover: #/title/movie/438631/play/<key> opens the title with its trailer already playing
+  const play = view === "title" && c === "play";
+  if (play) {
+    const clean = `#/title/${a}/${b}`; // so a refresh or Back doesn't start it again
+    history.replaceState(null, "", clean); hist[hist.length - 1] = clean; curHash = clean;
+    if (/^[\w-]{6,20}$/.test(key || "")) sharedTrailer(key);
+  }
   const views = { home: vHome, search: vSearch, upcoming: vUpcoming, library: vLibrary, more: vMore, title: x => vTitle(x, a, b), collection: x => vCollection(x, a), person: x => vPerson(x, a), shelf: x => vShelf(x), review: vReview, import: vImport, list: x => vList(x, a), taste: vTaste, bubbles: vBubbles, duel: vDuel, quiz: vQuiz, dna: vDNA };
   const fn = views[view] || vHome;
   app.innerHTML = "";
   await fn(app);
+  if (play && TITLE_CTX && String(TITLE_CTX.it.id) === String(b)) {
+    const t = $("#str-t"); if (t) t.textContent = TITLE_CTX.it.title;
+    else if (!/^[\w-]{6,20}$/.test(key || "") && TITLE_CTX.trailer) sharedTrailer(TITLE_CTX.trailer.key, TITLE_CTX.it.title);
+  }
   window.scrollTo(0, back ? (scrollMem[h] || 0) : 0);
 }
 window.addEventListener("hashchange", route);
@@ -2167,6 +2229,559 @@ function castOf(d, type) {
   if (type === "tv" && d.aggregate_credits) return d.aggregate_credits.cast.slice(0, 20).map(c => ({ id: c.id, name: c.name, role: (c.roles || [])[0]?.character || "", photo: c.profile_path }));
   return ((d.credits || {}).cast || []).slice(0, 20).map(c => ({ id: c.id, name: c.name, role: c.character, photo: c.profile_path }));
 }
+// =============================================================
+// SHARE TO STORY: a 1080 × 1920 card for Instagram (or any app), drawn on a canvas in the phone
+// Three looks: Poster (your verdict and a line), Review (poster beside your words), Ice match (the engine's call).
+// =============================================================
+const SC = { W: 1080, H: 1920, ink: "#1B1D1F", deep: "#141516", red: "#D71921", grey: "#D1D2D2", muted: "#9A9B9E" };
+let SH = null;                                         // the share sheet's state
+const shImg = src => new Promise((ok, no) => { if (!src) return no(new Error("no image")); const i = new Image(); i.crossOrigin = "anonymous"; i.decoding = "async"; i.onload = () => ok(i); i.onerror = no; i.src = src; });
+const shSvg = svg => shImg("data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg.replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" ')));
+function shRound(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
+function shCover(c, img, x, y, w, h) { const W0 = img.videoWidth || img.naturalWidth || img.width, H0 = img.videoHeight || img.naturalHeight || img.height, s = Math.max(w / W0, h / H0), iw = W0 * s, ih = H0 * s; c.drawImage(img, x + (w - iw) / 2, y + (h - ih) / 2, iw, ih); }
+// wrap text into at most n lines (the last one gets an ellipsis if it runs over)
+function shLines(c, text, maxW, n) {
+  const words = String(text || "").replace(/\s+/g, " ").trim().split(" "), out = []; let line = "";
+  for (let i = 0; i < words.length; i++) {
+    const t = line ? line + " " + words[i] : words[i];
+    if (c.measureText(t).width <= maxW || !line) line = t; else { out.push(line); line = words[i]; if (out.length === n) { line = ""; break; } }
+  }
+  if (line && out.length < n) out.push(line);
+  const used = out.join(" ").split(" ").length;
+  if (used < words.length && out.length) { let l = out[out.length - 1]; while (l && c.measureText(l + "…").width > maxW) l = l.replace(/\s*\S+$/, ""); out[out.length - 1] = l + "…"; }
+  return out;
+}
+const shFont = (w, px, it) => `${it ? "italic " : ""}${w} ${px}px Urbanist, system-ui, sans-serif`;
+// the poster, blurred and darkened, as the story's backdrop (soft edges everywhere, nothing cut hard)
+// Instagram's own look: the poster blown up past the edges and blurred into soft light. It keeps the
+// poster's brightness; only the bottom is eased darker so the words there stay easy to read.
+// the blurred backdrop; blur, brightness and contrast come from the sliders in the share panel
+const SH_BG0 = { blur: 34, bright: 114, contrast: 74 };
+function shBackdrop(c, poster) {
+  const B = (SH && SH.bg) || SH_BG0;
+  c.fillStyle = "#6f7072"; c.fillRect(0, 0, SC.W, SC.H);
+  if (poster) {
+    c.save(); c.imageSmoothingEnabled = true; c.imageSmoothingQuality = "high";
+    c.filter = `blur(${B.blur}px) brightness(${B.bright / 100}) contrast(${B.contrast / 100}) saturate(.95)`;
+    if (B.blur >= 24) {
+      // heavy blur: shrink, then stretch back with smoothing, so it stays soft with no dark rim at the edges
+      const sm = document.createElement("canvas"); sm.width = 54; sm.height = 96;
+      const s = sm.getContext("2d"); s.imageSmoothingQuality = "high"; shCover(s, poster, -14, -24, 82, 144);
+      c.drawImage(sm, -140, -140, SC.W + 280, SC.H + 280);
+    } else {
+      // light blur: the poster itself, filled past the edges so the blur never shows a rim
+      const pad = 40 + B.blur * 3; shCover(c, poster, -pad, -pad, SC.W + pad * 2, SC.H + pad * 2);
+    }
+    c.restore();
+  }
+  const g = c.createLinearGradient(0, 0, 0, SC.H); g.addColorStop(0, "rgba(10,11,12,0)"); g.addColorStop(.6, "rgba(10,11,12,.04)"); g.addColorStop(.85, "rgba(10,11,12,.18)"); g.addColorStop(1, "rgba(10,11,12,.3)");
+  c.fillStyle = g; c.fillRect(0, 0, SC.W, SC.H);
+}
+const shTextShadow = c => { c.shadowColor = "rgba(0,0,0,.42)"; c.shadowBlur = 28; c.shadowOffsetY = 2; };
+function shGlow(c, x, y, r, col, a) { const g = c.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, col.replace("A", a)); g.addColorStop(1, col.replace("A", 0)); c.fillStyle = g; c.fillRect(x - r, y - r, r * 2, r * 2); }
+function shPoster(c, img, x, y, w, h, r) {
+  c.save(); c.shadowColor = "rgba(0,0,0,.45)"; c.shadowBlur = 70; c.shadowOffsetY = 26; shRound(c, x, y, w, h, r); c.fillStyle = "#2a2b2d"; c.fill(); c.restore();
+  c.save(); shRound(c, x, y, w, h, r); c.clip(); if (img) shCover(c, img, x, y, w, h); else { c.fillStyle = "#2a2b2d"; c.fillRect(x, y, w, h); }
+  c.restore();
+  c.save(); shRound(c, x + .5, y + .5, w - 1, h - 1, r); c.strokeStyle = "rgba(255,255,255,.08)"; c.lineWidth = 2; c.stroke(); c.restore();
+}
+function shAvatar(c, x, y, r, name) {
+  c.save(); c.beginPath(); c.arc(x, y, r + 7, 0, Math.PI * 2); c.fillStyle = SC.deep; c.fill();
+  c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.fillStyle = "#fff"; c.fill();
+  c.fillStyle = SC.ink; c.font = shFont(500, r * 1.05); c.textAlign = "center"; c.textBaseline = "middle"; c.fillText((name || "?").slice(0, 1).toUpperCase(), x, y + r * .06); c.restore();
+}
+// footer: the Espresso cup and wordmark, with "by The FreakO"
+async function shMark(c, cx, y, light, left) {
+  const cup = await shSvg(MARK.replace('fill="currentColor"', `fill="${light ? "#fff" : SC.ink}"`).replace(/stroke="currentColor"/g, `stroke="${light ? "#fff" : SC.ink}"`));
+  c.save(); c.font = shFont(500, 50); c.textBaseline = "middle"; c.textAlign = "left";
+  const tw = c.measureText("Espresso").width, w = 62 + 14 + tw, x = left ? cx : cx - w / 2;
+  c.drawImage(cup, x, y - 33, 62, 62); c.fillStyle = light ? "#fff" : SC.ink; c.fillText("Espresso", x + 76, y + 2);
+  c.font = shFont(400, 26); c.fillStyle = light ? "rgba(255,255,255,.55)" : SC.muted; c.textAlign = left ? "left" : "center"; c.fillText("by The FreakO", left ? x + 76 : cx, y + 56); c.restore();
+}
+function shDivider(c, cx, y, label) {
+  c.save(); c.font = shFont(600, 26); c.textAlign = "center"; c.textBaseline = "middle"; c.fillStyle = "rgba(255,255,255,.6)";
+  const tw = c.measureText(label).width + 36;
+  [[-1, cx - tw / 2], [1, cx + tw / 2]].forEach(([s, x0]) => { const g = c.createLinearGradient(x0, 0, x0 + s * 150, 0); g.addColorStop(0, "rgba(255,255,255,.45)"); g.addColorStop(1, "rgba(255,255,255,0)"); c.fillStyle = g; c.fillRect(Math.min(x0, x0 + s * 150), y - 1.5, 150, 3); });
+  c.fillStyle = "rgba(255,255,255,.65)"; c.fillText(label, cx, y); c.restore();
+}
+// the verdict: the glowing cup and its name
+async function shVerdict(c, cx, y, lvl, big) {
+  const cup = await shSvg(cupGlow(lvl, false)), cw = big ? 170 : 120, ch = cw * 340 / 300;
+  c.save(); c.font = shFont(500, big ? 72 : 58); c.textBaseline = "middle"; c.textAlign = "left";
+  const name = VERDICTS[lvl].n, tw = c.measureText(name).width, w = cw * .8 + 18 + tw, x = cx - w / 2;
+  c.drawImage(cup, x - cw * .1, y - ch * .62, cw, ch);
+  c.fillStyle = lvl >= 2 ? "#fff" : "rgba(255,255,255,.75)"; c.fillText(name, x + cw * .8 + 18, y + 4);
+  c.restore();
+  return w;
+}
+// the verdict card from the title page: dark red glass, the verdict big, the cup glowing off the corner
+async function shVerdictCard(c, x, y, w, h, o) {
+  const r = 56;
+  c.save();
+  shRound(c, x, y, w, h, r); c.clip();
+  const g = c.createLinearGradient(x, y, x + w, y + h); g.addColorStop(0, "#2B1416"); g.addColorStop(.5, "#1A0305"); g.addColorStop(1, "#3D0A0E"); c.fillStyle = g; c.fillRect(x, y, w, h);
+  shGlow(c, x + w * .82, y + h * 1.05, h * 1.3, "rgba(215,25,33,A)", o.lvl >= 2 ? .38 : .18);
+  shGlow(c, x - w * .05, y - h * .2, h * 1.1, "rgba(255,255,255,A)", .05);
+  const cup = await shSvg(cupGlow(o.lvl, o.lvl < 2)), ch = h * .86, cw = ch * 300 / 340;
+  c.globalAlpha = o.lvl >= 2 ? 1 : .8; c.drawImage(cup, x + w - cw - 34, y + (h - ch) / 2 + 6, cw, ch); c.globalAlpha = 1;
+  c.shadowColor = "transparent"; c.textAlign = "left"; c.textBaseline = "alphabetic";
+  const lx = x + 64;
+  c.font = shFont(400, 34); c.fillStyle = "rgba(255,255,255,.62)"; c.fillText(o.label + (o.pct != null ? ` · ${o.pct}${ordSfx(o.pct)}` : ""), lx, y + h * .3);
+  c.font = shFont(300, Math.round(h * .33)); c.fillStyle = "#fff"; c.fillText(VERDICTS[o.lvl].n, lx, y + h * .64);
+  c.font = shFont(400, 36); c.fillStyle = "rgba(255,255,255,.62)"; const d = VERDICTS[o.lvl].d; c.fillText(d, lx, y + h * .84);
+  if (o.match != null) { const dw = c.measureText(d + " · ").width; c.fillText(d + " · ", lx, y + h * .84); c.font = shFont(600, 36); c.fillStyle = "#fff"; c.fillText(`${o.match}% match`, lx + dw, y + h * .84); }
+  c.restore();
+  c.save(); shRound(c, x + 1, y + 1, w - 2, h - 2, r); c.strokeStyle = "rgba(255,255,255,.1)"; c.lineWidth = 2; c.stroke(); c.restore();
+}
+const SH_STYLES = [["poster", "Poster"], ["edit", "Editorial"], ["cup", "Cup"], ["review", "Review"], ["match", "Ice match"]];
+// Cup: the home banners' glass (red or grey), with a big soft cup that is your verdict.
+// The cup is the verdict: Cold has no steam, Decaf a faint short curl, Espresso a double plume, Double Shot the full cup with beans.
+const shCupArt = (lvl, grey) => cupGlow(lvl, grey);
+// Editorial, after Bhupesh's own Binge Worthy stories: one flat colour taken from the poster's edges,
+// the poster big and square-cornered, the tagline spaced wide, the title in heavy capitals, the words below.
+function shPosterTone(img) {
+  // the poster's most common colour; if that colour is a grey or a shadow, the card goes near black
+  const k = document.createElement("canvas"); k.width = 48; k.height = 72; const x = k.getContext("2d"); x.drawImage(img, 0, 0, 48, 72);
+  const d = x.getImageData(0, 0, 48, 72).data, bins = new Map();
+  for (let i = 0; i < d.length; i += 4) { const key = (d[i] >> 5) * 64 + (d[i + 1] >> 5) * 8 + (d[i + 2] >> 5); const b = bins.get(key) || [0, 0, 0, 0]; b[0]++; b[1] += d[i]; b[2] += d[i + 1]; b[3] += d[i + 2]; bins.set(key, b); }
+  const top = [...bins.values()].sort((p, q) => q[0] - p[0])[0], col = [top[1], top[2], top[3]].map(v => Math.round(v / top[0]));
+  const mx = Math.max(...col), mn = Math.min(...col), sat = mx ? (mx - mn) / mx : 0;
+  return sat < .35 || mx < 70 || top[0] / (48 * 72) < .12 ? [12, 12, 13] : col;
+}
+const shLum = c => (.2126 * c[0] + .7152 * c[1] + .0722 * c[2]) / 255;
+function shSpaced(c, text, x, y, sp) {
+  if ("letterSpacing" in c) { c.letterSpacing = sp + "px"; c.fillText(text, x + sp / 2, y); c.letterSpacing = "0px"; return; }
+  const chars = [...text], w = chars.reduce((s, ch) => s + c.measureText(ch).width + sp, -sp); let cx = x - w / 2; const al = c.textAlign; c.textAlign = "left";
+  chars.forEach(ch => { c.fillText(ch, cx, y); cx += c.measureText(ch).width + sp; }); c.textAlign = al;
+}
+async function shDraw(cv, layer) {
+  const c = cv.getContext("2d"), S0 = SH, it = S0.it, lvl = S0.v, note = S0.note.trim(), name = S.name || "";
+  try { await Promise.all(["300", "400", "500", "600"].map(w => document.fonts.load(shFont(w, 40)))); await document.fonts.load(shFont(400, 40, true)); } catch (e) {}
+  const src = S0.src || IMG(it.poster, "w780");
+  let poster = S0.imgSrc === src ? S0.img : null;
+  if (!poster) { try { poster = await shImg(src); S0.img = poster; S0.imgSrc = src; } catch (e) {} }
+  const kind = it.type === "tv" ? "Show" : "Film", year = yearOf(it.date);
+  c.clearRect(0, 0, SC.W, SC.H); c.textAlign = "center"; c.textBaseline = "alphabetic";
+  if (S0.style === "poster") {
+    if (layer !== "fg") shBackdrop(c, poster);
+    const pw = 470, ph = 705, px = (SC.W - pw) / 2, py = 250;
+    shPoster(c, poster, px, py, pw, ph, 30);
+    shAvatar(c, SC.W / 2, py, 46, name);
+    shTextShadow(c);
+    c.fillStyle = "#fff"; c.font = shFont(600, 64); c.textAlign = "center";
+    const tl = shLines(c, it.title, 900, 2); tl.forEach((l, i) => c.fillText(l, SC.W / 2, py + ph + 96 + i * 72));
+    let y = py + ph + 96 + (tl.length - 1) * 72;
+    if (lvl != null) { c.save(); await shVerdictCard(c, 110, y + 44, SC.W - 220, 300, { lvl, label: S0.own ? "My verdict" : "Ice Engine verdict", match: S0.match, pct: S0.pct }); c.restore(); shTextShadow(c); y += 340; }
+    else { c.font = shFont(400, 36); c.fillStyle = "rgba(255,255,255,.6)"; c.fillText([kind, year].filter(Boolean).join(" · "), SC.W / 2, y + 70); y += 80; }
+    c.textAlign = "center";
+    if (note) { c.font = shFont(400, 42, true); c.fillStyle = "#fff"; const nl = shLines(c, note, 860, Math.max(1, Math.floor((SC.H - 300 - (y + 90)) / 56) + 1)); nl.forEach((l, i) => c.fillText(l, SC.W / 2, y + 90 + i * 56)); }
+    await shMark(c, SC.W / 2, SC.H - 200, true);
+  } else if (S0.style === "edit") {
+    const B = S0.bg || SH_BG0, bg = (poster ? shPosterTone(poster) : [12, 12, 13]).map(v => Math.max(0, Math.min(255, Math.round(((v * (B.bright / 114)) - 128) * (B.contrast / 74) + 128))));
+    const light = shLum(bg) > .5, ink = light ? "#16171A" : "#fff";
+    c.fillStyle = `rgb(${bg})`; c.fillRect(0, 0, SC.W, SC.H);
+    const sh = c.createLinearGradient(0, SC.H * .55, 0, SC.H); sh.addColorStop(0, "rgba(0,0,0,0)"); sh.addColorStop(1, `rgba(0,0,0,${light ? .16 : .3})`); c.fillStyle = sh; c.fillRect(0, 0, SC.W, SC.H);
+    const pw = 680, ph = 1020, px = (SC.W - pw) / 2, py = 200;
+    c.save(); c.shadowColor = "rgba(0,0,0,.38)"; c.shadowBlur = 46; c.shadowOffsetY = 22; c.fillStyle = "#222"; c.fillRect(px, py, pw, ph); c.restore();
+    if (poster) { c.save(); c.beginPath(); c.rect(px, py, pw, ph); c.clip(); shCover(c, poster, px, py, pw, ph); c.restore(); }
+    c.textAlign = "center"; c.fillStyle = ink;
+    const tag = (S0.tagline || (lvl != null ? VERDICTS[lvl].n : "")).replace(/[.!…]+$/, "").toUpperCase();
+    let y = py + ph + 110;
+    if (tag) { c.font = shFont(700, tag.length > 26 ? 24 : 28); const tl = shLines(c, tag, 880, 1); shSpaced(c, tl[0] + " .", SC.W / 2, y, tag.length > 26 ? 12 : 22); y += 82; }
+    c.font = shFont(800, 58); const tt = shLines(c, it.title.toUpperCase(), 900, 2);
+    tt.forEach((l, i) => shSpaced(c, l, SC.W / 2, y + i * 68, 4)); y += (tt.length - 1) * 68 + 108;
+    if (note) { c.textAlign = "left"; c.font = shFont(600, 40); c.fillStyle = light ? "rgba(22,23,26,.92)" : "rgba(255,255,255,.92)"; const nl = shLines(c, note, 800, 3); nl.forEach((l, i) => c.fillText(l, 140, y + i * 56)); y += nl.length * 56; }
+    // a quiet sign-off in the card's own ink: the verdict and the mark
+    c.textAlign = "center"; c.font = shFont(500, 28); c.fillStyle = light ? "rgba(22,23,26,.6)" : "rgba(255,255,255,.6)";
+    const sign = [lvl != null ? (S0.own ? "My verdict · " : "Ice Engine · ") + VERDICTS[lvl].n : "", "Espresso by The FreakO"].filter(Boolean).join("   ·   ");
+    c.fillText(sign, SC.W / 2, SC.H - 170);
+  } else if (S0.style === "cup") {
+    const grey = S0.tone === "grey", L = lvl ?? 2;
+    // the glass: charcoal at the top left, deepening into red (or a soft grey) towards the cup
+    const g = c.createLinearGradient(0, 0, SC.W * .6, SC.H); g.addColorStop(0, "#1C1D1F"); g.addColorStop(.45, grey ? "#232426" : "#26090B"); g.addColorStop(1, grey ? "#4A4B4E" : "#7A1015");
+    c.fillStyle = g; c.fillRect(0, 0, SC.W, SC.H);
+    shGlow(c, SC.W * .78, SC.H * .82, 820, grey ? "rgba(225,226,228,A)" : "rgba(215,25,33,A)", grey ? .2 : .42);
+    shGlow(c, SC.W * .1, SC.H * .08, 700, "rgba(255,255,255,A)", .05);
+    // the cup, big and soft, running off the bottom right corner like the banner's
+    const art = await shSvg(shCupArt(L, grey)), cw = 500, ch = cw * 340 / 300;
+    c.save(); c.filter = "blur(3px)"; c.drawImage(art, SC.W - cw - 30, SC.H - ch - 100, cw, ch); c.restore();
+    const pw = 440, ph = 660, px = 90, py = 230;
+    shPoster(c, poster, px, py, pw, ph, 28);
+    c.textAlign = "left"; c.fillStyle = "#fff"; c.font = shFont(600, 64);
+    const tl = shLines(c, it.title, SC.W - 180, 2); tl.forEach((l, i) => c.fillText(l, 90, py + ph + 110 + i * 74));
+    let y = py + ph + 110 + (tl.length - 1) * 74 + 86;
+    c.font = shFont(400, 36); c.fillStyle = "rgba(255,255,255,.6)"; c.fillText(S0.own ? "My verdict" : "Ice Engine verdict", 90, y);
+    c.font = shFont(300, 128); c.fillStyle = "#fff"; c.fillText(VERDICTS[L].n, 84, y + 132);
+    if (note) { c.font = shFont(400, 42); c.fillStyle = "rgba(255,255,255,.86)"; const nl = shLines(c, note, 500, 5); nl.forEach((l, i) => c.fillText(l, 90, y + 226 + i * 58)); }
+    await shMark(c, 90, SC.H - 170, true, true);
+  } else if (S0.style === "review") {
+    c.fillStyle = SC.deep; c.fillRect(0, 0, SC.W, SC.H);
+    shGlow(c, SC.W * .95, 120, 900, "rgba(215,25,33,A)", .14); shGlow(c, -100, SC.H * .9, 800, "rgba(209,210,210,A)", .06);
+    const pw = 420, ph = 630, px = 70, py = 250;
+    shPoster(c, poster, px, py, pw, ph, 26);
+    const rx = px + pw + 56, rw = SC.W - rx - 70;
+    c.textAlign = "left"; c.fillStyle = "#fff"; c.font = shFont(600, 74);
+    const tl = shLines(c, it.title, rw, 3); tl.forEach((l, i) => c.fillText(l, rx, py + 70 + i * 82));
+    let y = py + 70 + (tl.length - 1) * 82 + 66;
+    c.font = shFont(400, 38); c.fillStyle = SC.muted; c.fillText([kind, year].filter(Boolean).join(" · "), rx, y);
+    if (lvl != null) {
+      const py2 = py + ph - 150, lab = `${VERDICTS[lvl].n} · ${VERDICTS[lvl].d}`;
+      c.font = shFont(600, 34); const lw = Math.min(rw, c.measureText(lab).width + 80);
+      shRound(c, rx, py2, lw, 84, 42);
+      if (lvl >= 2) { const g = c.createLinearGradient(rx, 0, rx + lw, 0); g.addColorStop(0, "#E0353D"); g.addColorStop(1, SC.red); c.fillStyle = g; c.fill(); c.fillStyle = "#fff"; }
+      else { c.fillStyle = "rgba(255,255,255,.08)"; c.fill(); c.strokeStyle = "rgba(255,255,255,.35)"; c.lineWidth = 2; c.stroke(); c.fillStyle = "#fff"; }
+      c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(lab, rx + lw / 2, py2 + 44); c.textBaseline = "alphabetic";
+    }
+    const dt = new Date().toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
+    c.textAlign = "center"; c.font = shFont(400, 30); c.fillStyle = SC.muted; c.fillText(dt, rx + rw / 2, py + ph - 14);
+    [[rx, rx + rw / 2 - c.measureText(dt).width / 2 - 20, 1], [rx + rw / 2 + c.measureText(dt).width / 2 + 20, rx + rw, -1]].forEach(([a, b, s]) => { const g = c.createLinearGradient(s > 0 ? a : b, 0, s > 0 ? b : a, 0); g.addColorStop(0, "rgba(255,255,255,0)"); g.addColorStop(1, "rgba(255,255,255,.25)"); c.fillStyle = g; c.fillRect(Math.min(a, b), py + ph - 25, Math.abs(b - a), 2); });
+    // who wrote it, and what they wrote
+    let ty = py + ph + 120;
+    shAvatar(c, px + 46, ty, 46, name);
+    c.textAlign = "left"; c.font = shFont(500, 46); c.fillStyle = "#fff"; c.fillText(name ? "@" + name.replace(/\s+/g, "_") : "My take", px + 120, ty + 16);
+    ty += 120;
+    if (note) { c.font = shFont(400, 50); c.fillStyle = "rgba(255,255,255,.9)"; const nl = shLines(c, note, SC.W - 140, 9); nl.forEach((l, i) => c.fillText(l, px, ty + i * 70)); }
+    else { c.font = shFont(400, 42, true); c.fillStyle = "rgba(255,255,255,.45)"; c.fillText("Add a few words in the box below.", px, ty); }
+    const g = c.createLinearGradient(70, 0, 640, 0); g.addColorStop(0, "rgba(255,255,255,.25)"); g.addColorStop(1, "rgba(255,255,255,0)"); c.fillStyle = g; c.fillRect(70, SC.H - 232, 570, 2);
+    c.save(); c.translate(SC.W - 250, 0); await shMark(c, 0, SC.H - 232, true); c.restore();
+  } else {
+    // the Ice Engine's call
+    if (layer !== "fg") shBackdrop(c, poster);
+    const pw = 380, ph = 570, px = (SC.W - pw) / 2, py = 230;
+    shPoster(c, poster, px, py, pw, ph, 26);
+    shTextShadow(c);
+    c.textAlign = "center"; c.fillStyle = "#fff"; c.font = shFont(600, 58); const tl = shLines(c, it.title, 900, 2);
+    tl.forEach((l, i) => c.fillText(l, SC.W / 2, py + ph + 100 + i * 68));
+    let y = py + ph + 100 + (tl.length - 1) * 68;
+    const m = S0.match;
+    c.font = shFont(300, 250); c.fillText(m != null ? String(m) : "—", SC.W / 2 - (m != null ? 40 : 0), y + 290);
+    if (m != null) { const mw = c.measureText(String(m)).width; c.font = shFont(300, 100); c.fillStyle = SC.red; c.textAlign = "left"; c.fillText("%", SC.W / 2 - 40 + mw / 2 + 8, y + 290); c.textAlign = "center"; }
+    c.font = shFont(400, 40); c.fillStyle = "rgba(255,255,255,.7)"; c.fillText("match for my taste", SC.W / 2, y + 360);
+    if (lvl != null) { c.save(); await shVerdictCard(c, 110, y + 410, SC.W - 220, 300, { lvl, label: S0.own ? "My verdict" : "Ice Engine verdict", match: null, pct: S0.pct }); c.restore(); }
+    await shMark(c, SC.W / 2, SC.H - 200, true);
+  }
+  return !!poster;
+}
+async function shRender() {
+  const cv = $("#sh-cv"); if (!cv || !SH) return;
+  if (SH.busy) { SH.again = true; return; }
+  SH.busy = true; SH.again = false;
+  try {
+    const off = document.createElement("canvas"); off.width = SC.W; off.height = SC.H;
+    const mo = shMotionOn();
+    if (mo && SH.motion === "stills") await shLoadStills();
+    const ok = await shDraw(off, mo ? "fg" : "all");
+    if ($("#sh-cv")) {
+      if (mo) { SH.fg = off; SH.canvas = null; shPreviewLoop(); }
+      else { cancelAnimationFrame(SHM.raf); SH.fg = null; cv.getContext("2d").drawImage(off, 0, 0); SH.canvas = off; }
+      SH.posterOK = ok;
+    }
+  } finally { SH.busy = false; }
+  if (SH.again) shRender();
+}
+async function shBlob() {
+  if (!SH.canvas || shMotionOn()) { const off = document.createElement("canvas"); off.width = SC.W; off.height = SC.H; await shDraw(off, "all"); SH.canvas = off; }
+  return new Promise((ok, no) => { try { SH.canvas.toBlob(b => b ? ok(b) : no(new Error("empty")), "image/png"); } catch (e) { no(e); } });
+}
+function shareSheet(it) {
+  const k = keyOf(it), own = S.lib[k], notes = store.get("sharenote", {});
+  let m = null, lvl = own && own.status === "watched" && own.verdict != null ? own.verdict : null;
+  try { if (hasTaste()) m = Math.round(matchOf(it).p * 100); } catch (e) {}
+  const sc = typeof SCORE_CTX !== "undefined" && SCORE_CTX && SCORE_CTX.d && SCORE_CTX.d.id === it.id ? SCORE_CTX : null;
+  const ice = sc && sc.es ? (sc.pv ? sc.pv.level : sc.es.level) : m == null ? null : m >= 80 ? 3 : m >= 60 ? 2 : m >= 40 ? 1 : 0;
+  SH = { it, k, style: lvl != null ? "poster" : "match", v: lvl ?? ice, own: lvl != null, mine: lvl, ice, match: m, pct: sc && sc.es ? sc.es.pct : null, tagline: TITLE_CTX && TITLE_CTX.d && TITLE_CTX.d.id === it.id ? (TITLE_CTX.d.tagline || "") : "", note: notes[k] || "", canvas: null, tone: store.get("shtone", "red"), motion: store.get("shmotion", "stills") === "off" ? "off" : "stills", src: "", bg: { ...SH_BG0, ...store.get("shbg", {}) } };
+  openSheet(`<h3>Share</h3>
+    <div class="seg sh-seg sh-mode" id="sh-mode"><button data-act="sh-mode" data-m="story" aria-pressed="true">Story</button><button data-act="sh-mode" data-m="chat" aria-pressed="false">Send in a chat</button></div>
+    <div id="sh-story">
+    <div class="sh-wrap"><canvas id="sh-cv" width="${SC.W}" height="${SC.H}" aria-label="Story preview"></canvas></div>
+    <div class="seg sh-seg" id="sh-style">${SH_STYLES.map(([k2, l]) => `<button data-act="sh-style" data-k="${k2}" aria-pressed="${SH.style === k2}">${l}</button>`).join("")}</div>
+    <p class="label sh-l">Poster</p>
+    <div class="sh-posters" id="sh-posters"><label class="sh-up" aria-label="Use your own image">${I.plus}<span>Your own</span><input type="file" accept="image/*" id="sh-file" class="sr"></label><button class="sh-pt on" data-act="sh-poster" data-src="" aria-label="Main poster"><img src="${IMG(it.poster, "w185")}" alt=""></button></div>
+    <div class="sh-bgs" id="sh-bgs">
+      <div class="sh-bgh"><p class="label sh-l">Background</p><button class="link-btn" data-act="sh-bg-reset">Reset</button></div>
+      <div class="seg sh-seg sh-mo" id="sh-motion">${[["off", "Still"], ["stills", "Moving stills"], ["video", "Your video"]].map(([m, l]) => `<button data-act="sh-motion" data-m="${m}" aria-pressed="${SH.motion === m}">${l}</button>`).join("")}</div>
+      <input type="file" accept="video/*" id="sh-vfile" class="sr">
+      ${[["blur", "Blur", 0, 80, "px"], ["bright", "Brightness", 40, 170, "%"], ["contrast", "Contrast", 30, 160, "%"]].map(([k2, l, mn, mx, u]) => `<label class="sh-sl" data-k="${k2}"><span>${l}</span><input type="range" min="${mn}" max="${mx}" value="${SH.bg[k2]}" data-k="${k2}" aria-label="${l}"><b class="num" data-u="${u}">${SH.bg[k2]}${u}</b></label>`).join("")}
+    </div>
+    <div class="sh-tone" id="sh-tone"><p class="label sh-l">Colour</p><div class="seg sh-seg">${[["red", "Red"], ["grey", "Grey"]].map(([t, l]) => `<button data-act="sh-tone" data-t="${t}" aria-pressed="${SH.tone === t}">${l}</button>`).join("")}</div></div>
+    <p class="label sh-l">Your verdict</p>
+    <div class="sh-vs" id="sh-v">${VERDICTS.map((x, i) => `<button data-act="sh-v" data-i="${i}" aria-pressed="${SH.v === i}">${esc(x.n)}</button>`).join("")}</div>
+    <textarea class="input sh-note" id="sh-note" maxlength="280" rows="3" placeholder="A line about it (optional)">${esc(SH.note)}</textarea>
+    ${S.name ? "" : `<input class="input sh-name" id="sh-name" placeholder="Your name on the card" maxlength="24">`}
+    <div class="sh-btns"><button class="btn white" data-act="sh-share">${I.share}Share</button><button class="btn ghost" data-act="sh-save">Save image</button></div>
+    </div>
+    <div id="sh-chat" hidden>
+      <div class="ch-wrap"><canvas id="ch-cv" width="${CH.W}" height="${CH.H}" aria-label="Chat preview"></canvas>${CFG.share ? `<div class="ch-card"><b id="ch-ct"></b><span>${esc(CFG.share.replace(/^https?:\/\//, "").replace(/\/$/, ""))}</span></div>` : ""}<p class="ch-note" id="ch-note">Looking for the trailer…</p></div>
+      <p class="label sh-l">Cover</p>
+      <div class="sh-posters ch-covers" id="ch-covers"><label class="sh-up ch-up" aria-label="Use your own image">${I.plus}<span>Your own</span><input type="file" accept="image/*" id="ch-file" class="sr"></label></div>
+      <p class="label sh-l">Message</p>
+      <textarea class="input sh-note" id="ch-msg" maxlength="500" rows="3"></textarea>
+      <label class="ch-link" id="ch-tr-row" hidden><input type="checkbox" id="ch-addtr" checked> <span>Play the trailer when it's opened</span></label>
+      <label class="ch-link"><input type="checkbox" id="ch-addlink" checked> <span>Include the Espresso link</span></label>
+      <div class="sh-btns"><button class="btn white" data-act="ch-send">${I.share}Send</button><button class="btn ghost" data-act="ch-copy">Copy message</button></div>
+    </div>`, sh => {
+    const ta = $("#sh-note", sh); let t;
+    ta.oninput = () => { SH.note = ta.value; clearTimeout(t); t = setTimeout(() => { const n = store.get("sharenote", {}); n[SH.k] = SH.note; store.set("sharenote", n); shRender(); }, 250); };
+    const nm = $("#sh-name", sh); if (nm) nm.onchange = () => { S.name = nm.value.trim(); store.set("name", S.name); shRender(); };
+    // background sliders: the preview follows your finger; the setting is remembered for next time
+    $$(".sh-sl input", sh).forEach(r => r.oninput = () => { SH.bg[r.dataset.k] = +r.value; const b = r.nextElementSibling; b.textContent = r.value + b.dataset.u; store.set("shbg", SH.bg); shRender(); });
+    // your own image from the phone
+    $("#sh-file", sh).onchange = e => { const f = e.target.files[0]; if (!f) return; if (SH.blobUrl) URL.revokeObjectURL(SH.blobUrl); SH.blobUrl = SH.src = URL.createObjectURL(f); $$(".sh-pt", sh).forEach(b => b.classList.remove("on")); const t = document.createElement("button"); t.className = "sh-pt on"; t.dataset.act = "sh-poster"; t.dataset.src = SH.src; t.innerHTML = `<img src="${SH.src}" alt="">`; $("#sh-posters", sh).children[0].after(t); shRender(); };
+    // your own clip: it loops behind the card, silent
+    $("#sh-vfile", sh).onchange = e => { const f = e.target.files[0]; if (!f) return; if (SHM.video) { URL.revokeObjectURL(SHM.video.src); } const v = document.createElement("video"); v.muted = true; v.playsInline = true; v.loop = true; v.src = URL.createObjectURL(f); SHM.video = v; v.addEventListener("loadeddata", () => { v.play().catch(() => {}); SH.motion = "video"; $$("#sh-motion button").forEach(b => b.setAttribute("aria-pressed", b.dataset.m === "video")); shBtnLabels(); shRender(); }, { once: true }); };
+    shBgsShow(); shBtnLabels(); shRender(); shPosters();
+    chInit(sh);
+  });
+}
+// ---------- send in a chat: a wide picture with a play button, like a streaming app's link, plus your message ----------
+const CH = { W: 1200, H: 675 };
+const APP_URL = (CFG.appUrl || "https://bhupesh17.github.io/Espresso-by-The-FreakO-/").replace(/#.*$/, "");
+const chApp = () => `${APP_URL}#/title/${SH.it.type === "tv" ? "tv" : "movie"}/${SH.it.id}`;
+const chCardTitle = () => `${chWantsTrailer() ? "Watch " : ""}${SH.it.title} | Espresso`;
+// one link per message, like a streaming app: the chat draws the cover from it, and tapping the cover or the link
+// opens Espresso with the trailer playing
+function chCardLink() {
+  const it = SH.it, t = it.type === "tv" ? "tv" : "movie", v = chWantsTrailer() ? SH.chTrailer : "";
+  if (!CFG.share) return `${chApp()}${v ? `/play/${v}` : ""}`;
+  const q = new URLSearchParams({ t: it.title }); if (SH.chLine) q.set("d", SH.chLine); if (v) q.set("v", v);
+  if (SH.chUp && SH.chUp.of === chCoverKey()) q.set("k", SH.chUp.k);
+  else { const c = (SH.chOwn ? it.backdrop : SH.chPath) || it.backdrop || it.poster; if (c) q.set("c", c); }
+  return `${CFG.share.replace(/\/$/, "")}/t/${t}/${it.id}?${q}`;
+}
+// hand the finished cover (play button and all, or your own picture) to the worker so the card can show exactly that.
+// If it can't be stored, the card uses the film's own still instead
+const chCoverKey = () => `${SH.chSrc}|${chWantsTrailer()}`;
+async function chUpload() {
+  if (!CFG.share || !SH.chCanvas || (SH.chUp && SH.chUp.of === chCoverKey())) return;
+  const of = chCoverKey(), ac = new AbortController(), tm = setTimeout(() => ac.abort(), 3500);
+  try {
+    const b = await new Promise(ok => SH.chCanvas.toBlob(ok, "image/jpeg", .8));
+    const r = await fetch(`${CFG.share.replace(/\/$/, "")}/cover`, { method: "POST", body: b, headers: { "Content-Type": "image/jpeg" }, signal: ac.signal });
+    const j = await r.json(); if (r.ok && j.k) SH.chUp = { of, k: j.k };
+  } catch (e) {}
+  clearTimeout(tm);
+}
+async function chLoadTrailer() {
+  const it = SH.it;
+  try {
+    const d = await tmdb(`/${it.type === "tv" ? "tv" : "movie"}/${it.id}/videos`, { include_video_language: "en,hi" });
+    const v = (d.results || []).filter(x => x.site === "YouTube").sort((p, q) => (q.type === "Trailer") - (p.type === "Trailer") || (q.official - p.official) || ((q.iso_639_1 === "en") - (p.iso_639_1 === "en")))[0];
+    SH.chTrailer = v ? v.key : "";
+  } catch (e) { SH.chTrailer = ""; }
+  chNote(); chRender();
+}
+function chNote() {
+  const n = $("#ch-note"), tr = $("#ch-tr-row"); if (!n) return;
+  if (tr) tr.hidden = !SH.chTrailer;
+  n.textContent = !SH.chTrailer ? "No trailer found for this one, so the picture goes as it is."
+    : CFG.share ? "In the chat, tapping the cover opens Espresso with the trailer playing."
+    : "The link opens Espresso with the trailer playing. The cover itself becomes tappable once the link-preview worker is online.";
+}
+function chDefaultMsg() {
+  const it = SH.it, v = SH.mine;
+  const why = v != null ? ` I'd call it a ${VERDICTS[v].n}.` : SH.match != null ? ` The Ice Engine says it's a ${SH.match}% match for me.` : "";
+  return `Seen "${it.title}" yet?${why}`;
+}
+function chInit(sh) {
+  const it = SH.it, ta = $("#ch-msg", sh);
+  SH.chMsg = store.get("chatmsg", {})[SH.k] || chDefaultMsg();
+  SH.chSrc = it.backdrop ? IMG(it.backdrop, "w1280") : IMG(it.poster, "w780"); SH.chPath = it.backdrop || it.poster;
+  ta.value = SH.chMsg; SH.chTrailer = undefined; chLoadTrailer();
+  ta.oninput = () => { SH.chMsg = ta.value; const m = store.get("chatmsg", {}); m[SH.k] = ta.value; store.set("chatmsg", m); };
+  $("#ch-addtr", sh).onchange = () => { chNote(); chRender(); };
+  $("#ch-file", sh).onchange = e => { const f = e.target.files[0]; if (!f) return; SH.chSrc = URL.createObjectURL(f); SH.chOwn = true; $$(".ch-covers .sh-pt", sh).forEach(b => b.classList.remove("on")); const t = document.createElement("button"); t.className = "sh-pt ch-pt on"; t.dataset.act = "ch-cover"; t.dataset.src = SH.chSrc; t.dataset.path = ""; t.innerHTML = `<img src="${SH.chSrc}" alt="">`; $("#ch-covers", sh).children[0].after(t); chRender(); };
+}
+async function chCovers() {
+  const it = SH.it, box = $("#ch-covers"); if (!box || box.dataset.done) return; box.dataset.done = 1;
+  const first = [it.backdrop && [it.backdrop, "b"], it.poster && [it.poster, "p"]].filter(Boolean);
+  let more = [];
+  try { const d = await tmdb(`/${it.type === "tv" ? "tv" : "movie"}/${it.id}/images`, { include_image_language: "null,en,hi" }); more = (d.backdrops || []).sort((p, q) => (q.vote_average || 0) - (p.vote_average || 0)).slice(0, 16).map(b => [b.file_path, "b"]); } catch (e) {}
+  const seen = new Set(), all = [...first, ...more].filter(([p]) => !seen.has(p) && seen.add(p));
+  box.insertAdjacentHTML("beforeend", all.map(([p, k], i) => `<button class="sh-pt ch-pt${k === "p" ? " tall" : ""}${i === 0 ? " on" : ""}" data-act="ch-cover" data-src="${IMG(p, k === "p" ? "w780" : "w1280")}" data-path="${p}" aria-label="Cover"><img loading="lazy" src="${IMG(p, k === "p" ? "w185" : "w300")}" alt=""></button>`).join(""));
+}
+async function chDraw(cv) {
+  const c = cv.getContext("2d"), it = SH.it, W = CH.W, H = CH.H;
+  try { await Promise.all(["400", "600"].map(w => document.fonts.load(shFont(w, 40)))); } catch (e) {}
+  let img = SH.chImgSrc === SH.chSrc ? SH.chImg : null;
+  if (!img) { try { img = await shImg(SH.chSrc); SH.chImg = img; SH.chImgSrc = SH.chSrc; } catch (e) {} }
+  c.fillStyle = "#141516"; c.fillRect(0, 0, W, H);
+  let tall = false, px = W / 2, py = H * .44;
+  if (img) {
+    tall = (img.naturalHeight || img.height) > (img.naturalWidth || img.width);
+    if (tall) {
+      // a poster: its own blur fills the frame, the poster sits on the right
+      c.save(); c.filter = "blur(40px) brightness(.8)"; shCover(c, img, -60, -60, W + 120, H + 120); c.restore();
+      const ph = H - 80, pw = ph * 2 / 3; shPoster(c, img, W - pw - 70, 40, pw, ph, 18); px = W - pw / 2 - 70; py = H / 2;
+    } else shCover(c, img, 0, 0, W, H);
+  }
+  const v = SH.mine ?? SH.ice, line = [v != null ? (SH.mine != null ? "My verdict: " : "Ice Engine: ") + VERDICTS[v].n : "", SH.match != null ? `${SH.match}% match` : ""].filter(Boolean).join(" · ");
+  SH.chLine = line;
+  const card = !!CFG.share; // the chat writes the title under a link card itself, so the picture stays clean
+  if (!card) { const g = c.createLinearGradient(0, H * .45, 0, H); g.addColorStop(0, "rgba(10,11,12,0)"); g.addColorStop(1, "rgba(10,11,12,.78)"); c.fillStyle = g; c.fillRect(0, 0, W, H); }
+  // the play button, like a streaming app's shared link (only when there's a trailer to play)
+  if (chWantsTrailer()) { c.save(); c.beginPath(); c.arc(px, py, 66, 0, Math.PI * 2); c.fillStyle = "rgba(24,25,27,.55)"; c.fill();
+  c.beginPath(); c.moveTo(px - 18, py - 30); c.lineTo(px + 32, py); c.lineTo(px - 18, py + 30); c.closePath(); c.fillStyle = "#fff"; c.fill(); c.restore(); }
+  if (card) { const t = $("#ch-ct"); if (t) t.textContent = chCardTitle(); return; }
+  // title and the verdict, bottom left; the Espresso mark, bottom right
+  c.textAlign = "left"; c.fillStyle = "#fff"; c.font = shFont(600, 50); shTextShadow(c);
+  c.fillText(shLines(c, it.title, W * .62, 1)[0], 56, H - 92);
+  c.font = shFont(400, 30); c.fillStyle = "rgba(255,255,255,.8)"; if (line) c.fillText(line, 56, H - 46);
+  c.shadowColor = "transparent";
+  c.save(); c.scale(.7, .7); await shMark(c, (tall ? 56 : W - 300) / .7, (tall ? 70 : H - 70) / .7, true, true); c.restore();
+}
+async function chRender() {
+  const cv = $("#ch-cv"); if (!cv || !SH) return;
+  if (SH.chBusy) { SH.chAgain = true; return; }
+  SH.chBusy = true; SH.chAgain = false;
+  try { const off = document.createElement("canvas"); off.width = CH.W; off.height = CH.H; await chDraw(off); if ($("#ch-cv")) { cv.getContext("2d").drawImage(off, 0, 0); SH.chCanvas = off; } } finally { SH.chBusy = false; }
+  if (SH.chAgain) chRender();
+}
+ACTS["sh-mode"] = a => {
+  const chat = a.dataset.m === "chat";
+  $$("#sh-mode button").forEach(b => b.setAttribute("aria-pressed", b === a));
+  $("#sh-story").hidden = chat; $("#sh-chat").hidden = !chat;
+  if (chat) { cancelAnimationFrame(SHM.raf); chCovers(); chRender(); } else shRender();
+};
+ACTS["ch-cover"] = a => { SH.chSrc = a.dataset.src; SH.chPath = a.dataset.path || SH.chPath; SH.chOwn = !a.dataset.path; $$(".ch-covers .sh-pt").forEach(b => b.classList.toggle("on", b === a)); chRender(); };
+const chWantsTrailer = () => !!SH.chTrailer && $("#ch-addtr")?.checked !== false;
+const chText = () => [($("#ch-msg")?.value || SH.chMsg || "").trim(), $("#ch-addlink")?.checked !== false ? chCardLink() : ""].filter(Boolean).join("\n\n");
+ACTS["ch-copy"] = async () => { try { await chUpload(); await navigator.clipboard.writeText(chText()); toast("Message copied"); } catch (e) { toast("Couldn't copy"); } };
+ACTS["ch-send"] = async a => {
+  a.disabled = true;
+  try {
+    if (!SH.chCanvas) await chRender();
+    const b = await new Promise((ok, no) => SH.chCanvas.toBlob(x => x ? ok(x) : no(new Error("empty")), "image/jpeg", .92));
+    const f = new File([b], `${(SH.it.title || "espresso").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^\w\- ]+/g, "").trim().replace(/\s+/g, "-")}.jpg`, { type: "image/jpeg" }), text = chText();
+    // with the worker online, send the text alone: the chat builds the card (your cover, tap to play) from the first link.
+    // Sending a picture too would make the text a caption and the chat would drop the card.
+    if (CFG.share && $("#ch-addlink")?.checked !== false) {
+      await chUpload(); const t = chText();
+      if (navigator.share) await navigator.share({ text: t }); else { await navigator.clipboard.writeText(t); toast("Message copied"); }
+    }
+    else if (navigator.canShare && navigator.canShare({ files: [f], text })) await navigator.share({ files: [f], text });
+    else if (navigator.share) await navigator.share({ text });
+    else { await navigator.clipboard.writeText(text).catch(() => {}); shDownload(f); toast("Picture saved and message copied"); }
+  } catch (e) { if (!e || e.name !== "AbortError") toast("Couldn't send"); }
+  a.disabled = false;
+};
+ACTS["sh-style"] = a => { SH.style = a.dataset.k; $$("#sh-style button").forEach(b => b.setAttribute("aria-pressed", b === a)); shBgsShow(); shRender(); };
+// which background controls a style uses: Review has a plain backdrop; Editorial's is one flat colour (no blur)
+ACTS["sh-tone"] = a => { SH.tone = a.dataset.t; store.set("shtone", SH.tone); $$("#sh-tone button").forEach(b => b.setAttribute("aria-pressed", b === a)); shRender(); };
+function shBgsShow() { const tn = $("#sh-tone"); if (tn) tn.hidden = SH.style !== "cup"; const box = $("#sh-bgs"); if (!box) return; box.hidden = SH.style === "review" || SH.style === "cup"; const bl = $('.sh-sl[data-k="blur"]', box); if (bl) bl.hidden = SH.style === "edit"; const mo = $("#sh-motion", box); if (mo) mo.hidden = SH.style === "edit"; shBtnLabels(); }
+ACTS["sh-poster"] = a => { SH.src = a.dataset.src; $$(".sh-pt").forEach(b => b.classList.toggle("on", b === a)); shRender(); };
+ACTS["sh-bg-reset"] = () => { SH.bg = { ...SH_BG0 }; store.set("shbg", SH.bg); $$(".sh-sl input").forEach(r => { r.value = SH.bg[r.dataset.k]; const b = r.nextElementSibling; b.textContent = r.value + b.dataset.u; }); shRender(); };
+// other official posters for the title, from TMDB
+async function shPosters() {
+  const it = SH.it, box = $("#sh-posters"); if (!box) return;
+  try {
+    const d = await tmdb(`/${it.type === "tv" ? "tv" : "movie"}/${it.id}/images`, { include_image_language: "en,hi,null" });
+    if (!$("#sh-posters") || SH.it !== it) return;
+    const main = (it.poster || "").replace(/^\//, "");
+    const list = (d.posters || []).filter(p => p.file_path && !p.file_path.includes(main)).sort((p, q) => (q.vote_average || 0) - (p.vote_average || 0)).slice(0, 24);
+    box.insertAdjacentHTML("beforeend", list.map(p => `<button class="sh-pt" data-act="sh-poster" data-src="${IMG(p.file_path, "w780")}" aria-label="Another poster"><img loading="lazy" src="${IMG(p.file_path, "w185")}" alt=""></button>`).join(""));
+  } catch (e) {}
+}
+ACTS["sh-v"] = a => { SH.v = +a.dataset.i; SH.own = SH.v !== SH.ice || SH.mine != null; $$("#sh-v button").forEach(b => b.setAttribute("aria-pressed", b === a)); shRender(); };
+async function shFile() {
+  const b = await shBlob();
+  return new File([b], `${(SH.it.title || "espresso").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^\w\- ]+/g, "").trim().replace(/\s+/g, "-")}-espresso.png`, { type: "image/png" });
+}
+function shDownload(f) { const u = URL.createObjectURL(f), l = document.createElement("a"); l.href = u; l.download = f.name; document.body.appendChild(l); l.click(); l.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000); }
+// ---------- moving backgrounds: the card stays put while its background moves, like a Spotify Canvas ----------
+// "Moving stills" (the default) plays the title's official stills from TMDB with a slow push-in and crossfades.
+// "Your video" plays a clip from your phone. Either way the story is saved as a short video.
+const SHM = { raf: 0, t0: 0, stills: null, stillsFor: null, video: null };
+const shMotionOn = () => SH && SH.motion !== "off" && (SH.style === "poster" || SH.style === "match");
+async function shLoadStills() {
+  const it = SH.it, key = keyOf(it); if (SHM.stillsFor === key && SHM.stills) return SHM.stills;
+  let paths = [];
+  try { const d = await tmdb(`/${it.type === "tv" ? "tv" : "movie"}/${it.id}/images`, { include_image_language: "null,en" }); paths = (d.backdrops || []).sort((p, q) => (q.vote_average || 0) - (p.vote_average || 0)).slice(0, 6).map(b => IMG(b.file_path, "w1280")); } catch (e) {}
+  const imgs = (await Promise.all(paths.map(p => shImg(p).catch(() => null)))).filter(Boolean);
+  if (!imgs.length) { const p = SH.img || await shImg(SH.src || IMG(it.poster, "w780")).catch(() => null); if (p) imgs.push(p); }   // no stills: the poster itself, slowly pushed in
+  SHM.stills = imgs; SHM.stillsFor = key; return imgs;
+}
+// one frame of the moving background at time t (seconds), blurred and graded with the sliders
+const SHM_SM = document.createElement("canvas");
+function shMotionFrame(c, W, H, t) {
+  const B = SH.bg || SH_BG0;
+  const src = SH.motion === "video" && SHM.video && SHM.video.readyState >= 2 ? SHM.video : null;
+  // draw the source small (that is the blur, and it is cheap enough for every frame), then stretch it back
+  const k = B.blur < 3 ? 1 : Math.max(.03, 1 / (1 + B.blur / 2.2)), sw = Math.max(16, Math.round(W * k)), shh = Math.max(28, Math.round(H * k));
+  if (SHM_SM.width !== sw || SHM_SM.height !== shh) { SHM_SM.width = sw; SHM_SM.height = shh; }
+  const s = SHM_SM.getContext("2d"); s.imageSmoothingQuality = "high"; s.fillStyle = "#111"; s.fillRect(0, 0, sw, shh);
+  if (src) shCover(s, src, 0, 0, sw, shh);
+  else if (SHM.stills && SHM.stills.length) {
+    const n = SHM.stills.length, per = 2.6, i = Math.floor(t / per) % n, f = (t % per) / per;
+    const kb = (img, p, a) => { s.globalAlpha = a; const z = 1.08 + .1 * p, w2 = sw * z, h2 = shh * z, dx = (sw - w2) * (.5 + .3 * Math.sin(i + p)), dy = (shh - h2) / 2; shCover(s, img, dx, dy, w2, h2); s.globalAlpha = 1; };
+    kb(SHM.stills[i], f, 1);
+    if (n > 1 && f > .72) kb(SHM.stills[(i + 1) % n], (f - .72) / 1.5, (f - .72) / .28);
+  }
+  c.save(); c.imageSmoothingEnabled = true; c.imageSmoothingQuality = "high";
+  c.filter = `blur(${Math.min(B.blur, 6) * W / 1080}px) brightness(${B.bright / 100}) contrast(${B.contrast / 100}) saturate(.95)`;
+  const pad = W * .04; c.drawImage(SHM_SM, -pad, -pad, W + pad * 2, H + pad * 2); c.restore();
+  const g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "rgba(10,11,12,0)"); g.addColorStop(.6, "rgba(10,11,12,.04)"); g.addColorStop(.85, "rgba(10,11,12,.18)"); g.addColorStop(1, "rgba(10,11,12,.3)");
+  c.fillStyle = g; c.fillRect(0, 0, W, H);
+}
+// the live preview in the share panel
+function shPreviewLoop() {
+  cancelAnimationFrame(SHM.raf); SHM.t0 = performance.now(); let last = 0;
+  const step = now => {
+    const cv = $("#sh-cv"); if (!cv || !shMotionOn() || !SH.fg) return;
+    if (now - last > 40) { last = now; const c = cv.getContext("2d"); shMotionFrame(c, SC.W, SC.H, (now - SHM.t0) / 1000); c.drawImage(SH.fg, 0, 0); }
+    SHM.raf = requestAnimationFrame(step);
+  };
+  SHM.raf = requestAnimationFrame(step);
+}
+// record the story: 720 × 1280, 30 fps; MP4 where the phone can make it (Instagram's favourite), WebM otherwise
+async function shVideoFile(onp) {
+  const W = 720, H = 1280, cv = document.createElement("canvas"); cv.width = W; cv.height = H; const c = cv.getContext("2d");
+  if (!SH.fg) await shRender();
+  const types = ["video/mp4;codecs=avc1.42E01E", "video/mp4", "video/webm;codecs=vp9", "video/webm"], type = types.find(x => window.MediaRecorder && MediaRecorder.isTypeSupported(x));
+  if (!type) throw new Error("no recorder");
+  const v = SH.motion === "video" ? SHM.video : null;
+  const dur = v ? Math.min(15, Math.max(3, (v.duration || 10))) : Math.max(8, Math.min(13, (SHM.stills || []).length * 2.6));
+  if (v) { v.loop = false; v.currentTime = 0; try { await v.play(); } catch (e) {} }
+  const stream = cv.captureStream(30), rec = new MediaRecorder(stream, { mimeType: type, videoBitsPerSecond: 6e6 }), parts = [];
+  rec.ondataavailable = e => e.data.size && parts.push(e.data);
+  const done = new Promise(r => rec.onstop = r);
+  const draw = t => { shMotionFrame(c, W, H, t); c.drawImage(SH.fg, 0, 0, W, H); };
+  draw(0); rec.start(250);
+  const t0 = performance.now();
+  await new Promise(res => { const step = () => { const t = (performance.now() - t0) / 1000; draw(v ? v.currentTime : t); onp && onp(Math.min(1, t / dur)); if (t >= dur || (v && v.ended)) return res(); requestAnimationFrame(step); }; requestAnimationFrame(step); });
+  rec.stop(); await done; stream.getTracks().forEach(x => x.stop());
+  if (v) { v.loop = true; v.play().catch(() => {}); }
+  const mp4 = type.startsWith("video/mp4"), blob = new Blob(parts, { type: mp4 ? "video/mp4" : "video/webm" });
+  return new File([blob], `${(SH.it.title || "espresso").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^\w\- ]+/g, "").trim().replace(/\s+/g, "-")}-espresso.${mp4 ? "mp4" : "webm"}`, { type: blob.type });
+}
+ACTS["sh-motion"] = async a => {
+  const m = a.dataset.m;
+  if (m === "video" && !SHM.video) { $("#sh-vfile").click(); return; }
+  SH.motion = m; store.set("shmotion", m === "off" ? "off" : "stills"); $$("#sh-motion button").forEach(b => b.setAttribute("aria-pressed", b.dataset.m === m)); shBtnLabels();
+  if (m === "stills") { await shLoadStills(); }
+  shRender();
+};
+function shBtnLabels() { const s = $('[data-act="sh-share"]'), v = $('[data-act="sh-save"]'); if (!s) return; const mo = shMotionOn(); s.lastChild.textContent = mo ? "Share video" : "Share"; v.textContent = mo ? "Save video" : "Save image"; }
+async function shMakeAndShare(a, share) {
+  const label = a.innerHTML; a.disabled = true;
+  try {
+    let f;
+    if (shMotionOn()) { f = await shVideoFile(p => a.textContent = `Making video… ${Math.round(p * 100)}%`); }
+    else f = await shFile();
+    if (share && navigator.canShare && navigator.canShare({ files: [f] })) await navigator.share({ files: [f], title: SH.it.title });
+    else { shDownload(f); toast(share ? "Saved. Open Instagram and add it to your story" : (f.type.startsWith("video") ? "Video saved" : "Image saved")); }
+    if (f.type === "video/webm") toast("Saved as WebM: if Instagram won't take it, update Chrome and try again");
+  } catch (e) {
+    if (e && e.name === "AbortError") {}
+    else if (e && /tainted|insecure|security/i.test(String(e.message || e.name))) toast("This image can't be used. Pick another poster.");
+    else toast(shMotionOn() ? "Couldn't make the video on this phone" : "Couldn't share the image");
+  }
+  a.disabled = false; a.innerHTML = label;
+}
+ACTS["sh-share"] = a => shMakeAndShare(a, true);
+ACTS["sh-save"] = a => shMakeAndShare(a, false);
+
+
+ACTS["share-story"] = () => { if (TITLE_CTX && TITLE_CTX.it) shareSheet(TITLE_CTX.it); else ACTS.share(); };
 let TITLE_CTX = null;
 async function vTitle(app, type, id) {
   type = type === "tv" ? "tv" : "movie";
@@ -2190,7 +2805,7 @@ async function vTitle(app, type, id) {
   const kw = ((d.keywords || {}).keywords || (d.keywords || {}).results || []);
   const seenR = new Set(); const similar = items(d.recommendations || {}, type).concat(items(d.similar || {}, type)).filter(r => r.id !== it.id && !seenR.has(r.id) && seenR.add(r.id)).slice(0, 20);
   app.innerHTML = `<div class="page">
-  ${topbar(it.title, { back: true, right: `<button class="icon-btn" data-act="share" aria-label="Share">${I.share}</button>` })}
+  ${topbar(it.title, { back: true, right: `<button class="icon-btn" data-act="share-story" aria-label="Share to your story">${I.share}</button>` })}
   <div class="t-hero" ${it.backdrop ? `data-act="view" data-g="b" data-i="0"` : it.poster ? `data-act="view" data-g="p" data-i="0"` : ""}><div class="bg" style="background-image:url('${IMG(it.backdrop || it.poster, "w1280")}')"></div><div class="streak" style="background-image:url('${IMG(it.backdrop || it.poster, "w780")}')"></div><div class="tone"></div></div>
   <div class="t-head"><div class="poster" ${it.poster ? `data-act="view" data-g="p" data-i="0"` : ""}><div class="no-img">${esc(it.title)}</div>${imgTag(IMG(it.poster, "w500"), it.title)}</div>
     <div style="min-width:0;padding-bottom:2px"><div class="kicker">${esc(kicker)}</div><h1 class="t-name">${esc(it.title)}</h1>
@@ -2344,8 +2959,8 @@ function scoreCards(d, o) {
   const lvl = pv ? pv.level : es ? es.level : null;
   const hero = es ? `<button class="stat espresso-v lv${lvl}" data-act="esp-why">
       <div class="ev-cup">${cupGlow(lvl)}</div>
-      <div class="ev-tx"><div class="k">${pv ? "Ice Engine · for you" : "Ice Engine verdict"}</div><div class="ev-n">${VERDICTS[lvl].n}</div><div class="ev-d">${VERDICTS[lvl].d}${(() => { try { if (!hasTaste()) return ""; const it = { id: d.id, type: key.split(":")[0], genre_ids: (d.genres || []).map(g => g.id), lang: d.original_language, date: d.release_date || d.first_air_date, vote: d.vote_average, votes: d.vote_count, pop: d.popularity }; const mm = TITLE_MATCH && TITLE_MATCH.k === keyOf(it) ? TITLE_MATCH.m : Math.round(matchOf(it).p * 100); return ` · <b class="ev-m">${mm}% match</b>`; } catch (e) { return ""; } })()}</div></div>
-      <div class="ev-pct num">${es.pct}<small>th</small></div></button>` : "";
+      <div class="ev-tx"><div class="k">${pv ? "Ice Engine · for you" : "Ice Engine verdict"} · <span class="num">${es.pct}${ordSfx(es.pct)}</span></div><div class="ev-n">${VERDICTS[lvl].n}</div><div class="ev-d">${VERDICTS[lvl].d}${(() => { try { if (!hasTaste()) return ""; const it = { id: d.id, type: key.split(":")[0], genre_ids: (d.genres || []).map(g => g.id), lang: d.original_language, date: d.release_date || d.first_air_date, vote: d.vote_average, votes: d.vote_count, pop: d.popularity }; const mm = TITLE_MATCH && TITLE_MATCH.k === keyOf(it) ? TITLE_MATCH.m : Math.round(matchOf(it).p * 100); return ` · <b class="ev-m">${mm}% match</b>`; } catch (e) { return ""; } })()}</div></div>
+      </button>` : "";
   return `${hero}
   <button class="stat sc" data-act="score-src" data-s="tmdb"><div><div class="k">TMDB users</div>${d.vote_count ? `<div class="v num">${tm}<span class="unit">%</span></div>` : em}</div>${d.vote_count ? dotMatrix(tm / 100, 40) : ""}</button>
   <button class="stat sc" data-act="score-src" data-s="imdb"><div><div class="k">IMDb</div>${inp.imdb != null ? `<div class="v num">${inp.imdb.toFixed(1)}<span class="unit">/ 10</span></div>` : em}</div>${inp.imdb != null ? filmStrip(inp.imdb) : ""}</button>
@@ -2370,7 +2985,7 @@ ACTS["score-src"] = a => {
 ACTS["esp-why"] = () => {
   const C = SCORE_CTX; if (!C || !C.es) return;
   const { es, pv } = C, lvl = pv ? pv.level : es.level;
-  const srcRow = k => es.z[k] == null ? "" : `<div class="ew-row"><span>${SRC_NORM[k].name}</span><div class="ew-bar"><i style="--l:${Math.round(Phi(es.z[k]) * 100)}%"></i></div><b class="num">${Math.round(Phi(es.z[k]) * 100)}<small>th</small></b><em>weight ${Math.round(es.w[k] / Object.values(es.w).reduce((a, b) => a + b, 0) * 100)}%</em></div>`;
+  const srcRow = k => es.z[k] == null ? "" : `<div class="ew-row"><span>${SRC_NORM[k].name}</span><div class="ew-bar"><i style="--l:${Math.round(Phi(es.z[k]) * 100)}%"></i></div><b class="num">${Math.round(Phi(es.z[k]) * 100)}<small>${ordSfx(Phi(es.z[k]) * 100)}</small></b><em>weight ${Math.round(es.w[k] / Object.values(es.w).reduce((a, b) => a + b, 0) * 100)}%</em></div>`;
   const M = tasteModel();
   let you = "";
   if (M && M.ready) {
@@ -2438,6 +3053,17 @@ ACTS["t-status"] = a => {
 function playSheet(key, name) {
   openSheet(`<h3>${esc(name)}</h3><div style="aspect-ratio:16/9;border-radius:18px;overflow:hidden;background:#000"><iframe src="https://www.youtube-nocookie.com/embed/${esc(key)}?autoplay=1&rel=0" style="width:100%;height:100%;border:0" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div><a class="btn ghost block" href="https://www.youtube.com/watch?v=${esc(key)}" target="_blank" rel="noopener">Open in YouTube</a>`);
 }
+// the trailer for someone who tapped a shared cover. Phones only let a video start by itself when it's silent, so sound is one tap away
+function sharedTrailer(key, title) {
+  openSheet(`<h3 id="str-t">${esc(title || "Trailer")}</h3><div class="str-box"><iframe id="str-f" src="https://www.youtube-nocookie.com/embed/${esc(key)}?autoplay=1&mute=1&playsinline=1&rel=0&enablejsapi=1" title="Trailer" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>
+    <div class="sh-btns"><button class="btn white" data-act="str-sound">Turn sound on</button><button class="btn ghost" data-act="close-sheet">See the details</button></div>`);
+}
+ACTS["str-sound"] = a => {
+  const f = $("#str-f"); if (!f) return;
+  const on = a.dataset.on !== "1", cmd = (func, args = []) => f.contentWindow.postMessage(JSON.stringify({ event: "command", func, args }), "*");
+  if (on) { cmd("unMute"); cmd("setVolume", [100]); cmd("playVideo"); } else cmd("mute");
+  a.dataset.on = on ? "1" : "0"; a.textContent = on ? "Turn sound off" : "Turn sound on";
+};
 // ---------- awards in detail (Wikidata: free, open, browser-friendly) ----------
 async function wikiAwards(imdbId) {
   const ck = store.get("aw:" + imdbId);
@@ -2490,21 +3116,46 @@ ACTS.awards = async () => {
 // the cup as a blurred glow: steam wisps follow the level (Double Shot 3, Espresso 2, Decaf 1, Cold 0)
 let CG_ID = 0;
 // a cup full of espresso: blurred glowing body, a visible crema surface at the rim, short steam wisps
+// The verdict cups, drawn as soft glowing silhouettes (icon-set cups, in the app's glass)
+//   Cold         a cup on its saucer with no steam: it went cold
+//   Decaf        a faint, short curl of steam: warm, but without the kick
+//   Espresso     a double plume of steam, in full red
+//   Double Shot  the full cup: a swirl of crema, a crown of steam, coffee beans resting on the saucer
 function cupGlow(level, gray) {
-  const id = ++CG_ID, n = [0, 1, 2, 3][level] ?? 0;
-  const st = gray ? ["#2a2b2d", "#76777a", "#dcdddf"] : level <= 1 ? ["#3a2a2b", "#8f6d70", "#d8b9bb"] : ["#7a0b10", "#E0353D", "#FBC3C5"];
-  const crema = gray ? ["#1c1d1e", "#3c3d3f", "#9a9b9e"] : level <= 1 ? ["#221718", "#4a3133", "#b08f92"] : ["#2a0406", "#6e0a0f", "#F2A0A4"];
-  const wisps = ["M118 150 C108 138 128 130 118 116", "M150 148 C140 134 160 126 150 108", "M182 150 C172 138 192 130 182 116"].filter((_, i) => n === 3 || (n === 2 && i !== 1) || (n === 1 && i === 1));
-  return `<svg viewBox="0 0 300 340" aria-hidden="true"><defs>
-    <radialGradient id="cgg${id}" cx="50%" cy="72%" r="62%"><stop offset="0" stop-color="${st[0]}"/><stop offset=".45" stop-color="${st[1]}"/><stop offset="1" stop-color="${st[2]}"/></radialGradient>
-    <radialGradient id="cgc${id}" cx="50%" cy="50%" r="55%"><stop offset="0" stop-color="${crema[0]}"/><stop offset=".7" stop-color="${crema[1]}"/><stop offset="1" stop-color="${crema[2]}"/></radialGradient>
-    <filter id="cgf${id}" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="9"/></filter>
-    <filter id="cgr${id}" x="-20%" y="-60%" width="140%" height="220%"><feGaussianBlur stdDeviation="3"/></filter>
-    <filter id="cgs${id}" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="6"/></filter></defs>
-    <g filter="url(#cgs${id})" opacity=".75">${wisps.map((d, i) => `<path class="gb-st" style="animation-delay:${i * .6}s" d="${d}" stroke="${st[2]}" stroke-width="11" fill="none" stroke-linecap="round"/>`).join("")}</g>
-    <g filter="url(#cgf${id})"><path fill="url(#cgg${id})" d="M62 168 L238 168 L238 186 C282 186 284 244 234 248 C226 292 196 316 150 316 C104 316 74 292 66 248 L62 168 Z"/></g>
-    <g filter="url(#cgr${id})"><ellipse cx="150" cy="170" rx="86" ry="15" fill="url(#cgc${id})"/><ellipse cx="150" cy="170" rx="86" ry="15" fill="none" stroke="${st[2]}" stroke-width="4" opacity=".9"/></g></svg>`;
+  const L = [0, 1, 2, 3].includes(level) ? level : 2, id = ++CG_ID;
+  const p = gray ? ["#eeeef0", "#9a9b9e", "#4a4b4e"] : L <= 1 ? ["#ead4d5", "#a8878a", "#4d3a3b"] : ["#FFD3D5", "#E3363E", "#7a0b10"];
+  const defs = `<defs>
+    <linearGradient id="cg${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${p[0]}"/><stop offset="1" stop-color="${p[1]}"/></linearGradient>
+    <linearGradient id="cv${id}" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="${p[0]}"/><stop offset="1" stop-color="${p[0]}" stop-opacity=".25"/></linearGradient>
+    <filter id="cf${id}" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="5"/></filter></defs>`;
+  const F = (d, f = `url(#cg${id})`, o = 1) => `<path d="${d}" fill="${f}" opacity="${o}"/>`;
+  const cut = (d, o = .35) => `<path d="${d}" fill="${p[2]}" opacity="${o}"/>`;
+  const line = (d, w, o = .55) => `<path d="${d}" stroke="${p[2]}" stroke-width="${w}" fill="none" stroke-linecap="round" opacity="${o}"/>`;
+  const saucer = F("M40 298 Q150 284 260 298 Q256 314 150 318 Q44 314 40 298 Z");
+  const cup = F("M76 184 L224 184 C224 256 194 294 150 294 C106 294 76 256 76 184 Z")
+    + `<path d="M222 204 C264 198 266 254 214 258" stroke="url(#cg${id})" stroke-width="16" fill="none" stroke-linecap="round"/>`
+    + cut("M84 186 Q150 200 216 186 Q150 176 84 186 Z", .55);
+  const flame = (x, s = 1) => F(`M${x - 6 * s} 172 C${x - 34 * s} 146 ${x + 16 * s} 132 ${x - 8 * s} 102 C${x - 20 * s} 86 ${x - 4 * s} 64 ${x + 6 * s} 46 C${x + 22 * s} 76 ${x + 2 * s} 92 ${x + 16 * s} 116 C${x + 32 * s} 142 ${x + 6 * s} 156 ${x + 8 * s} 172 Z`, `url(#cv${id})`);
+  let art;
+  if (L === 0) art = saucer + cup;
+  else if (L === 1) {
+    // decaf: the warmth is there but faint: a short, pale curl that fades out low
+    art = `<g opacity=".55" transform="translate(150 172) scale(.85 .62) translate(-150 -172)">${flame(150)}</g>` + saucer + cup;
+  } else if (L === 2) art = flame(132, .92) + flame(170, 1.05) + saucer + cup;
+  else {
+    // the double shot, after the reference: steam crown, swirled crema, beans on the saucer
+    const wisp = d => `<path d="${d}" stroke="url(#cv${id})" stroke-width="13" fill="none" stroke-linecap="round"/>`;
+    art = wisp("M144 176 C122 150 160 132 140 104 C126 84 148 60 138 32") + wisp("M168 176 C184 156 160 138 176 116 C186 100 172 86 178 68")
+      + wisp("M98 150 C82 128 104 112 92 92") + wisp("M206 150 C222 128 200 112 212 92")
+      + F("M22 300 Q150 290 278 300 Q150 312 22 300 Z") + line("M96 314 Q150 318 204 314", 5, .5).replace(p[2], p[1])
+      + F("M68 182 C68 262 102 298 150 298 C198 298 232 262 232 182 Z")
+      + `<path d="M230 202 C274 196 276 256 222 262" stroke="url(#cg${id})" stroke-width="18" fill="none" stroke-linecap="round"/>`
+      + cut("M76 184 Q150 202 224 184 Q150 170 76 184 Z", .6) + line("M104 186 Q150 196 196 186", 4, .5).replace(p[2], p[0]) + line("M128 184 Q150 189 172 184", 3, .5).replace(p[2], p[0])
+      + `<ellipse cx="58" cy="286" rx="26" ry="15" transform="rotate(-12 58 286)" fill="url(#cg${id})"/><ellipse cx="244" cy="285" rx="28" ry="16" transform="rotate(10 244 285)" fill="url(#cg${id})"/>`;
+  }
+  return `<svg viewBox="0 0 300 340" aria-hidden="true">${defs}<g filter="url(#cf${id})">${art}</g></svg>`;
 }
+
 // iced takeaway coffee: domed lid, straw, ice cubes floating on a milky top. The Ice Engine's own cup.
 function icedGlow(gray) {
   const id = ++CG_ID;
